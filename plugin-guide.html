@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fafafa" />
+  <title>插件开发与集成规范（Spec v2）· Ibase 文档</title>
+  <script>
+  (() => {
+    let mode = "system";
+    try { mode = localStorage.getItem("ibase-docs-theme") || "system"; } catch {}
+    const q = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
+      document.documentElement.dataset.theme = t;
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = t === "dark" ? "#0b0b0c" : "#fafafa";
+    };
+    q.addEventListener("change", () => mode === "system" && apply());
+    window.setTheme = (m) => { mode = m; try { m === "system" ? localStorage.removeItem("ibase-docs-theme") : localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
+    window.themeMode = () => mode;
+    apply();
+  })();
+  </script>
+  <link rel="stylesheet" href="./assets/site.css" />
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a class="brand" href="./index.html"><img src="./assets/logo.svg" width="24" height="24" alt="" /><span>Ibase</span><small>文档</small></a>
+  <div class="links">
+    <a href="./index.html">项目概览</a>
+    <a href="./quickstart.html">快速开始</a>
+    <a href="./architecture.html">架构与存储</a>
+    <a href="./plugin-guide.html" aria-current="page">插件开发规范</a>
+    <a href="./ui-guide.html">UI 接入规范</a>
+  </div>
+  <button class="icon-btn search-btn" type="button" aria-label="检索文档" title="检索文档 (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14"/></svg></button>
+  <a class="icon-btn" href="https://github.com/eric-xdp/ibase" aria-label="GitHub" title="eric-xdp/ibase"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+  <button class="icon-btn theme" type="button" aria-label="切换主题"><svg class="i-system" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11.25V14"/></svg><svg class="i-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg><svg class="i-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z"/></svg></button>
+  <button class="icon-btn menu" type="button" aria-label="导航菜单" aria-expanded="false"><svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg><svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+</div></nav>
+
+<main class="wrap doc">
+  <aside class="toc">
+    <p>插件开发规范</p>
+    <a href="#structure">包结构与自包含红线</a>
+    <a href="#manifest">清单契约与 12 插槽</a>
+    <a href="#bridge">前端 window.ibasePlugin</a>
+    <a href="#service">独立服务 dist/service.mjs</a>
+    <a href="#sqlite">SQLite 边界与四原则</a>
+    <a href="#types">TypeScript 类型声明</a>
+    <a href="#publish">热重载调试与发布</a>
+  </aside>
+
+  <article>
+    <p class="eyebrow">文档 · 插件开发</p>
+    <h1>编写业务插件（Spec v2）</h1>
+    <p class="lede">将业务连接、受控 HTTP 代理、Node 24 后台服务、私有 SQLite 与桌面 12 插槽界面封装为一个自包含包。完全向下兼容契约 1（纯 Skill / Prompt / Pi 扩展包）。</p>
+
+    <div class="callout"><b>一段话说清楚。</b>插件是一个离线自包含文件夹或 ZIP。宿主在安装和运行期<b>绝不</b>执行 <code>npm install</code>。前端页面经只读 <code>ibase-plugin://</code> 挂载并用 <code>window.ibasePlugin</code> 通信；后台由随包 Node 24 按需拉起 <code>dist/service.mjs</code>，业务数据写入隔离的 <code>plugin.sqlite</code>，所有敏感操作由宿主统一审批。</div>
+
+    <h2 id="structure"><a class="anchor" href="#structure">包结构与自包含红线</a></h2>
+    <div class="code">
+      <span class="lang">目录结构</span>
+      <pre>&lt;plugin-root&gt;/
+├── package.json          # 包身份、SemVer 与可选 pi 资源清单
+├── plugin.json           # Spec v2 声明：UI、Service、Connectors、Storage
+├── dist/
+│   ├── service.mjs       # 可选：预构建 Node 24 后台服务入口
+│   ├── extension.mjs     # 可选：Pi Agent 扩展入口
+│   └── ui/               # 可选：预构建前端资产（禁内联 script）
+├── skills/               # 可选：Pi Skill (含 SKILL.md)
+├── prompts/              # 可选：Pi Prompt (*.md)
+├── README.md
+└── LICENSE</pre>
+    </div>
+    <div class="callout is-warn"><b>安装器与打包器硬拦截以下违规：</b>
+      <ul>
+        <li><code>package.json</code> 出现 <code>scripts</code>、<code>dependencies</code>、<code>optionalDependencies</code>、<code>bundledDependencies</code> 或 <code>workspaces</code>；</li>
+        <li>包含 <code>node_modules</code>、<code>.git</code>、未编译 <code>.ts</code>、锁文件、符号链接或任何凭据文件（如 <code>cookies.json</code>）；</li>
+        <li>超出体积配额：单文件 ≤ <code>64 MiB</code>，ZIP ≤ <code>128 MiB</code>，解压后 ≤ <code>256 MiB</code>，文件数 ≤ <code>4096</code>。</li>
+      </ul>
+    </div>
+
+    <h2 id="manifest"><a class="anchor" href="#manifest">清单契约与 12 插槽</a></h2>
+    <div class="code">
+      <span class="lang">package.json</span>
+      <pre>{
+  "name": "@community/demo-shop-orders",
+  "version": "1.0.0",
+  "description": "多店铺同源订单聚合工作台",
+  "author": "Your Name",
+  "license": "MIT",
+  "type": "module",
+  "keywords": ["ibase-plugin", "pi-package"],
+  "pi": { "extensions": [], "skills": [], "prompts": [] }
+}</pre>
+    </div>
+    <div class="code">
+      <span class="lang">plugin.json</span>
+      <pre>{
+  "id": "demo-shop-orders",
+  "name": "多店铺订单助手",
+  "distribution": "market",
+  "required": false,
+  "compatibility": { "contractVersion": 2, "piVersion": "1.3.0", "platforms": ["win32"] },
+  "capabilities": ["多账号同源订单聚合", "结构化对象引用", "受控退款审批"],
+  "storage": { "namespace": "demo-shop-orders", "schemaVersion": 1, "engine": "both" },
+  "connectors": [
+    {
+      "id": "seller",
+      "name": "商家后台",
+      "loginUrl": "https://seller.example.com/login",
+      "allowedOrigins": ["https://seller.example.com"],
+      "accountField": "shopId",
+      "tenantField": "tenantId"
+    }
+  ],
+  "service": {
+    "entry": "dist/service.mjs",
+    "idleTimeoutMs": 60000,
+    "actions": [
+      { "name": "listOrders", "title": "聚合查询订单", "sideEffect": "read" },
+      { "name": "refundOrder", "title": "执行订单退款", "sideEffect": "write" }
+    ]
+  },
+  "ui": {
+    "pages": [
+      { "id": "workbench", "title": "订单工作台", "entry": "dist/ui/workbench/index.html", "icon": "store", "iconTone": "mint", "placement": "main" },
+      { "id": "settings", "title": "店铺连接设置", "entry": "dist/ui/settings/index.html", "icon": "sliders-horizontal", "placement": "settings" }
+    ],
+    "slots": [
+      { "id": "sidebar-orders", "slot": "sidebar.nav.plugins", "label": "订单工作台", "icon": "store", "iconTone": "mint", "order": 10, "action": { "type": "openPage", "pageId": "workbench" } }
+    ]
+  }
+}</pre>
+    </div>
+    <p><code>loginUrl</code> 与 <code>allowedOrigins</code> 仅允许 <code>https://</code>；<code>accountField</code> / <code>tenantField</code> 禁止含 <code>cookie / token / secret / password / auth / session / key / jwt / sid</code> 字样。</p>
+
+    <div class="table-wrap"><table>
+      <thead><tr><th>插槽 SlotId</th><th>挂载位置</th><th>上限</th><th>可用动作类型</th></tr></thead>
+      <tbody>
+        <tr><td><code>sidebar.nav.plugins</code></td><td>左侧主导航</td><td>6</td><td><code>openPage</code> / <code>openDockTab</code> / <code>prefillPrompt</code> / <code>invokeOperation</code> / <code>openSettings</code></td></tr>
+        <tr><td><code>header.actions</code></td><td>顶部右侧快捷按钮</td><td>2</td><td>同上（超出自动收入更多菜单）</td></tr>
+        <tr><td><code>main.pluginPage</code></td><td>主工作区页面</td><td>1</td><td>承载 <code>placement: "main"</code> 隔离页面</td></tr>
+        <tr><td><code>home.cards</code></td><td>开始页快捷卡片</td><td>3</td><td>点击跳转页面或预填草稿，绝不静默发送</td></tr>
+        <tr><td><code>composer.toolbar</code></td><td>输入栏工具按钮</td><td>3</td><td><code>openDockTab</code> / <code>openPage</code> / <code>prefillPrompt</code></td></tr>
+        <tr><td><code>composer.context</code></td><td>输入栏上方引用条</td><td>4</td><td>宿主自动渲染附加的 <code>PluginObjectRef</code></td></tr>
+        <tr><td><code>conversation.header</code></td><td>会话顶部辅助条</td><td>2</td><td>上下文关联跳转</td></tr>
+        <tr><td><code>message.actions</code></td><td>消息结果尾部按钮</td><td>3</td><td><code>when: { hasMessage: true }</code> 联动详查</td></tr>
+        <tr><td><code>dock.tabs</code></td><td>右侧 Dock 面板标签</td><td>3</td><td><code>openDockTab</code>（页面需声明 <code>placement: "dock"</code>）</td></tr>
+        <tr><td><code>workspace.item.actions</code></td><td>工作区条目菜单</td><td>3</td><td>触发当前工作区策略或页面动作</td></tr>
+        <tr><td><code>tasks.actions</code></td><td>任务列表操作项</td><td>3</td><td>联动调度与历史任务检查</td></tr>
+        <tr><td><code>settings.sections</code></td><td>插件专属设置页</td><td>6</td><td>多账号连接创建、登录、核验与工作区范围设置</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="bridge"><a class="anchor" href="#bridge">前端 <code>window.ibasePlugin</code></a></h2>
+    <p>隔离页面受严格 CSP（<code>script-src 'self'; connect-src 'none'</code>）约束，通过以下命名空间与主进程通信：</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>命名空间</th><th>核心方法</th><th>职责与约束</th></tr></thead>
+      <tbody>
+        <tr><td><code>context / theme</code></td><td><code>get()</code> / <code>onChange(cb)</code></td><td>获取工作区、策略与过滤后连接；监听主题变量同步</td></tr>
+        <tr><td><code>storage</code></td><td><code>get / set / delete / list</code></td><td>读写私有 <code>kv.json</code>（仅建议存界面偏好）</td></tr>
+        <tr><td><code>db</code></td><td><code>query / run / transaction / migrate / version</code></td><td>操作隔离 <code>plugin.sqlite</code>（多账号插件建议统一放进后台服务）</td></tr>
+        <tr><td><code>connections</code></td><td><code>list / listAll / create / update / clearSession / remove / openLogin / verify</code></td><td>在插件设置页内聚管理多店铺槽位，不回传原始 Cookie</td></tr>
+        <tr><td><code>scope</code></td><td><code>get()</code> / <code>set(mode, ids)</code></td><td>设置当前工作区对该插件的 <code>all / preferred / strict</code> 范围</td></tr>
+        <tr><td><code>operations</code></td><td><code>invoke(action, { connectionId?, params? })</code></td><td>调用 <code>dist/service.mjs</code> 动作；写动作强制弹宿主审批卡</td></tr>
+        <tr><td><code>agent / ui</code></td><td><code>attachRef / prefillPrompt / openPage / openDockTab / setActionBar</code></td><td>挂载结构化对象引用或更新底部 <code>36px</code> 状态栏</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="service"><a class="anchor" href="#service">独立服务 <code>dist/service.mjs</code></a></h2>
+    <p>单次调用默认超时 <code>30s</code>，空闲默认 <code>300s</code> 自动休眠。<code>ctx.connections.fetch</code> 支持 <code>GET</code> 与 <code>POST</code> 只读查询（<code>sideEffect: 'read'</code>），自动注入当前连接隔离 Cookie、拒绝 <code>3xx</code> 重定向、截断超过 <code>4 MiB</code> 的响应并剥离 <code>Set-Cookie</code>。</p>
+    <div class="code">
+      <span class="lang">dist/service.mjs</span>
+      <pre>export default {
+  actions: {
+    async listOrders(params, ctx) {
+      await ctx.db.migrate(1, `
+        CREATE TABLE IF NOT EXISTS orders (
+          connection_id TEXT NOT NULL,
+          tenant_id TEXT NOT NULL DEFAULT '',
+          external_id TEXT NOT NULL,
+          payload_json TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          PRIMARY KEY (connection_id, tenant_id, external_id)
+        );
+      `);
+      const res = await ctx.connections.fetch({
+        connectionId: ctx.connectionId,
+        url: 'https://seller.example.com/api/orders/query',
+        method: 'POST',
+        body: JSON.stringify({ page: params.page ?? 1 }),
+        sideEffect: 'read',
+      });
+      return res.json;
+    },
+  },
+  async dispose() {
+    // 休眠、停用或卸载前幂等清理；超时 1500ms 强杀进程树
+  },
+};</pre>
+    </div>
+
+    <h2 id="sqlite"><a class="anchor" href="#sqlite"><code>plugin.sqlite</code> 边界与四原则</a></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>规则项</th><th>宿主强制约束</th></tr></thead>
+      <tbody>
+        <tr><td><b>容量与返回上限</b></td><td>单库 ≤ <code>128 MiB</code>；单 SQL ≤ <code>64 KB</code>；<code>query</code> 单次 ≤ <code>2000</code> 行；参数与单事务均 ≤ <code>200</code></td></tr>
+        <tr><td><b>SQL 安全白名单</b></td><td><code>query</code> 仅限 <code>SELECT / WITH</code>；禁用 <code>RETURNING</code> 写、<code>ATTACH</code>、<code>PRAGMA</code>、手动事务及内部元数据表</td></tr>
+        <tr><td><b>迁移备份与降级</b></td><td>跨版本升版前自动 checkpoint 并保留 2 份 <code>.bak-v*</code>；历史最高 <code>schemaVersion</code> 记于 <code>_ibase_schema_meta</code>（与 <code>migrate(n)</code> 步序号解耦），插件降级时阻断写入仅允许只读</td></tr>
+        <tr><td><b>统一「清空数据」</b></td><td>默认同步销毁 <code>kv.json</code>、<code>plugin.sqlite*</code>、UI 分区缓存、关联连接会话及工作区范围配置</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps">
+      <li><b>多账号复合主键</b>缓存表以 <code>(connection_id, tenant_id, external_id)</code> 建主键，清除登录态时同步按 <code>connection_id</code> 删旧数据。</li>
+      <li><b>Service 唯一写库</b>多连接业务读写全部经 <code>dist/service.mjs</code>，防止绕过工作区 <code>strict</code> 白名单过滤。</li>
+      <li><b>写操作四态账本</b>外部写请求先落库标记 <code>not_sent | uncertain | succeeded | rejected</code>，超时或崩溃产生的 <code>uncertain</code> 须先查远端再定，严禁自动重放。</li>
+    </ol>
+
+    <h2 id="types"><a class="anchor" href="#types">零依赖 TypeScript 声明</a></h2>
+    <div class="code">
+      <span class="lang">types/ibase-plugin.d.ts</span>
+      <pre>export type IbaseSlotId =
+  | 'sidebar.nav.plugins' | 'header.actions' | 'main.pluginPage' | 'home.cards'
+  | 'composer.toolbar' | 'composer.context' | 'conversation.header' | 'message.actions'
+  | 'dock.tabs' | 'workspace.item.actions' | 'tasks.actions' | 'settings.sections';
+
+export interface PluginObjectRef {
+  pluginId: string;
+  connectionId?: string;
+  tenantId?: string;
+  objectType: string;
+  objectId: string;
+  label: string;
+  summary?: string;
+}
+
+export interface PluginDbClient {
+  query&lt;T extends Record&lt;string, unknown&gt; = Record&lt;string, unknown&gt;&gt;(sql: string, params?: unknown[] | Record&lt;string, unknown&gt;): Promise&lt;T[]&gt;;
+  run(sql: string, params?: unknown[] | Record&lt;string, unknown&gt;): Promise&lt;{ changes: number; lastInsertRowid: number | string }&gt;;
+  transaction(ops: Array&lt;{ sql: string; params?: unknown[] | Record&lt;string, unknown&gt; }&gt;): Promise&lt;Array&lt;{ changes: number; lastInsertRowid: number | string }&gt;&gt;;
+  migrate(version: number, sql: string): Promise&lt;{ applied: boolean; version: number }&gt;;
+  version(): Promise&lt;number&gt;;
+}
+
+export interface PluginServiceContext {
+  pluginId: string;
+  workspacePath?: string;
+  connectionId?: string;
+  db: PluginDbClient;
+  connections: {
+    list(): Promise&lt;unknown[]&gt;;
+    fetch&lt;TJson = unknown&gt;(input: {
+      connectionId?: string;
+      url: string;
+      method?: 'GET' | 'POST';
+      headers?: Record&lt;string, string&gt;;
+      body?: string;
+      sideEffect?: 'read' | 'write';
+    }): Promise&lt;{ status: number; contentType: string; json?: TJson; text: string; accountId?: string; tenantId?: string }&gt;;
+  };
+}</pre>
+    </div>
+
+    <h2 id="publish"><a class="anchor" href="#publish">热重载调试与发布</a></h2>
+    <ol class="steps">
+      <li><b>本地热重载调试</b>开发态或设置 <code>IBASE_PLUGIN_DEV=1</code> 后，在「插件与扩展 → 本机文件夹」安装插件产物目录，改动后点击「热重载」即可秒级重启后台服务并刷新页面。</li>
+      <li><b>GitHub 开放生态发布</b>为公开仓库添加 Topic <code>ibase-plugin</code>，推送 tag 时打包纯净自包含 ZIP（文件名与仓库名一致）发布至 GitHub Release：</li>
+    </ol>
+    <div class="code">
+      <span class="lang">.github/workflows/release.yml</span>
+      <pre>name: Release Ibase Plugin
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: npm ci && npm run build
+      - run: |
+          rm -rf .stage && mkdir -p .stage
+          cp plugin.json README.md LICENSE .stage/
+          [ -d dist ] && cp -r dist .stage/
+          [ -d skills ] && cp -r skills .stage/
+          [ -d prompts ] && cp -r prompts .stage/
+          node -e 'const fs=require("fs"),p=JSON.parse(fs.readFileSync("package.json","utf8"));for(const k of ["scripts","dependencies","optionalDependencies","bundledDependencies","workspaces","devDependencies"])delete p[k];fs.writeFileSync(".stage/package.json",JSON.stringify(p,null,2)+"\n");'
+          (cd .stage && zip -r "../${GITHUB_REPOSITORY#*/}.zip" .)
+      - uses: softprops/action-gh-release@v2
+        with: { files: "${{ github.event.repository.name }}.zip" }</pre>
+    </div>
+  </article>
+</main>
+
+<footer><div class="wrap">
+  <span>Ibase 文档 · Spec v2</span>
+  <div class="links">
+    <a href="./architecture.html">架构与存储</a>
+    <a href="./ui-guide.html">UI 接入规范</a>
+    <a href="https://github.com/eric-xdp/ibase">GitHub</a>
+  </div>
+</div></footer>
+
+<script src="./assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fafafa" />
+  <title>架构与存储模型 · Ibase 文档</title>
+  <script>
+  (() => {
+    let mode = "system";
+    try { mode = localStorage.getItem("ibase-docs-theme") || "system"; } catch {}
+    const q = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
+      document.documentElement.dataset.theme = t;
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = t === "dark" ? "#0b0b0c" : "#fafafa";
+    };
+    q.addEventListener("change", () => mode === "system" && apply());
+    window.setTheme = (m) => { mode = m; try { m === "system" ? localStorage.removeItem("ibase-docs-theme") : localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
+    window.themeMode = () => mode;
+    apply();
+  })();
+  </script>
+  <link rel="stylesheet" href="./assets/site.css" />
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a class="brand" href="./index.html"><img src="./assets/logo.svg" width="24" height="24" alt="" /><span>Ibase</span><small>文档</small></a>
+  <div class="links">
+    <a href="./index.html">项目概览</a>
+    <a href="./quickstart.html">快速开始</a>
+    <a href="./architecture.html" aria-current="page">架构与存储</a>
+    <a href="./plugin-guide.html">插件开发规范</a>
+    <a href="./ui-guide.html">UI 接入规范</a>
+  </div>
+  <button class="icon-btn search-btn" type="button" aria-label="检索文档" title="检索文档 (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14"/></svg></button>
+  <a class="icon-btn" href="https://github.com/eric-xdp/ibase" aria-label="GitHub" title="eric-xdp/ibase"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+  <button class="icon-btn theme" type="button" aria-label="切换主题"><svg class="i-system" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11.25V14"/></svg><svg class="i-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg><svg class="i-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z"/></svg></button>
+  <button class="icon-btn menu" type="button" aria-label="导航菜单" aria-expanded="false"><svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg><svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+</div></nav>
+
+<main class="wrap doc">
+  <aside class="toc">
+    <p>架构与存储</p>
+    <a href="#processes">五层进程边界</a>
+    <a href="#storage">数据存储分层</a>
+    <a href="#isolation">三层正交隔离</a>
+  </aside>
+
+  <article>
+    <p class="eyebrow">文档 · 架构</p>
+    <h1>架构与数据存储模型</h1>
+    <p class="lede">单一客户端入口、独立随包 Node 24 执行底座，以及严格分开的宿主控制面与插件业务数据库。</p>
+
+    <div class="callout"><b>一段话说清楚。</b>主进程绝不导入插件代码。AI 会话运行在独立 Pi Worker 进程，插件后台运行在按需拉起的 Node 24 服务进程，插件界面运行在隔离协议视图。宿主轻量配置坚持原子 JSON，插件多账号台账统一进入按插件隔离的 <code>node:sqlite</code>。</div>
+
+    <h2 id="processes"><a class="anchor" href="#processes">五层进程边界</a></h2>
+    <div class="layers">
+      <div class="layer-card">
+        <b>主渲染层 (React + 12 插槽)</b>
+        <span><code>sandbox: true</code>，仅通过受控预加载桥通信，不承载插件脚本。</span>
+      </div>
+      <div class="layer-card">
+        <b>插件隔离开窗 (&lt;PluginWebSurface&gt;)</b>
+        <span>经只读 <code>ibase-plugin://</code> 加载，严禁外联请求，暴露 <code>window.ibasePlugin</code>。</span>
+      </div>
+      <div class="layer-card is-full">
+        <b>Electron 主进程 (可信治理核心与插件平台)</b>
+        <span>按 <code>event.sender.id</code> 与代次鉴权 · 持有 <code>safeStorage</code> 密钥 · 托管原子 JSON 与 <code>node:sqlite</code> · 代发请求并剥离 Cookie · 审批写操作。</span>
+      </div>
+      <div class="layer-card">
+        <b>Pi Agent Worker (随包 Node 24)</b>
+        <span>运行 Pi SDK 与 stdio RPC，参数深冻结，桥接 <code>ibase_plugin_*</code> 工具。</span>
+      </div>
+      <div class="layer-card">
+        <b>独立插件服务 (随包 Node 24)</b>
+        <span>按需拉起 <code>dist/service.mjs</code>，空闲自动休眠，停用或卸载强杀进程树。</span>
+      </div>
+    </div>
+    <ul>
+      <li><b>唯一运行时</b>：仅捆绑官方随包 Node 24，不引入第二 JS 运行时，确保代码热卸载可彻底释放进程与句柄。</li>
+      <li><b>安全边界诚实声明</b>：独立进程提供崩溃与接口隔离，但并非系统级沙箱；因此第三方插件安装前必须通过显式风险二次确认。</li>
+    </ul>
+
+    <h2 id="storage"><a class="anchor" href="#storage">数据存储分层</a></h2>
+    <p>为什么宿主不统一换成单个 SQLite？因为宿主要求<b>爆炸半径最小</b>且配置体量极小（&lt; 64 KB）；分立原子 JSON 保证偏好文件受损时绝不拖垮密钥或启动门控，而业务插件高频聚合和幂等台账需要真正的 SQL 事务能力。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>数据域</th><th>介质与位置</th><th>隔离与一致性保障</th></tr></thead>
+      <tbody>
+        <tr><td><b>对话历史</b></td><td>Pi 原生 <code>sessions/&lt;id&gt;.jsonl</code></td><td>Pi <code>SessionManager</code> 单一事实源，宿主只读索引。</td></tr>
+        <tr><td><b>模型凭据</b></td><td><code>connection.key</code></td><td>平台 <code>safeStorage</code> 加密，<code>models.json</code> 仅存 env 占位引用。</td></tr>
+        <tr><td><b>宿主控制面</b></td><td><code>tasks.json</code>、<code>business-connections.json</code> 等</td><td><code>wx + 0o600 + fsync + rename</code> 原子写入，损坏自动备份。</td></tr>
+        <tr><td><b>插件轻量状态</b></td><td><code>plugins/data/&lt;id&gt;/kv.json</code></td><td>按插件硬隔离，上限 <code>4 MiB</code> / 2000 键，存界面筛选偏好。</td></tr>
+        <tr><td><b>插件业务数据库</b></td><td><code>plugins/data/&lt;id&gt;/plugin.sqlite</code></td><td>Node 24 内置 <code>node:sqlite</code>（WAL + 外键），上限 <code>128 MiB</code>，含升级快照与降级只读锁。</td></tr>
+        <tr><td><b>网页会话分区</b></td><td><code>persist:ibase-{ws,plugin-ui,conn}-*</code></td><td>工作区浏览、插件画面、多店铺账号三类 Cookie 物理分离。</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="isolation"><a class="anchor" href="#isolation">三层正交隔离</a></h2>
+    <ol class="steps">
+      <li><b>插件归属（pluginId）</b>私有 <code>kv.json</code>、<code>plugin.sqlite</code> 与后台服务进程仅属于插件自身，跨插件严禁互访。</li>
+      <li><b>业务连接归属（connectionId）</b>同一插件内可管理多家同源店铺连接，各自独占 Cookie 分区；页面与 Agent 无法读取原始 Cookie。</li>
+      <li><b>工作区范围策略（all | preferred | strict）</b><code>all</code> 允许聚合全部连接；<code>preferred</code> 优先聚焦指定连接；<code>strict</code> 在三层硬拦截范围外访问。</li>
+    </ol>
+    <p>当指令涉及业务操作且工作区存在多条可用连接时，宿主<b>禁止静默取第一条</b>，必须要求携带明确连接标识或结构化对象引用，否则返回候选列表交由用户确认。</p>
+  </article>
+</main>
+
+<footer><div class="wrap">
+  <span>Ibase 文档 · Spec v2</span>
+  <div class="links">
+    <a href="./quickstart.html">快速开始</a>
+    <a href="./plugin-guide.html">插件开发规范</a>
+    <a href="./ui-guide.html">UI 接入规范</a>
+    <a href="https://github.com/eric-xdp/ibase">GitHub</a>
+  </div>
+</div></footer>
+
+<script src="./assets/site.js"></script>
+</body>
+</html>

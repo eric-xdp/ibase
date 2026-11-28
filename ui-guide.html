@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fafafa" />
+  <title>插件 UI 接入规范（v2）· Ibase 文档</title>
+  <script>
+  (() => {
+    let mode = "system";
+    try { mode = localStorage.getItem("ibase-docs-theme") || "system"; } catch {}
+    const q = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
+      document.documentElement.dataset.theme = t;
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = t === "dark" ? "#0b0b0c" : "#fafafa";
+    };
+    q.addEventListener("change", () => mode === "system" && apply());
+    window.setTheme = (m) => { mode = m; try { m === "system" ? localStorage.removeItem("ibase-docs-theme") : localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
+    window.themeMode = () => mode;
+    apply();
+  })();
+  </script>
+  <link rel="stylesheet" href="./assets/site.css" />
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a class="brand" href="./index.html"><img src="./assets/logo.svg" width="24" height="24" alt="" /><span>Ibase</span><small>文档</small></a>
+  <div class="links">
+    <a href="./index.html">项目概览</a>
+    <a href="./quickstart.html">快速开始</a>
+    <a href="./architecture.html">架构与存储</a>
+    <a href="./plugin-guide.html">插件开发规范</a>
+    <a href="./ui-guide.html" aria-current="page">UI 接入规范</a>
+  </div>
+  <button class="icon-btn search-btn" type="button" aria-label="检索文档" title="检索文档 (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14"/></svg></button>
+  <a class="icon-btn" href="https://github.com/eric-xdp/ibase" aria-label="GitHub" title="eric-xdp/ibase"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+  <button class="icon-btn theme" type="button" aria-label="切换主题"><svg class="i-system" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11.25V14"/></svg><svg class="i-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg><svg class="i-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z"/></svg></button>
+  <button class="icon-btn menu" type="button" aria-label="导航菜单" aria-expanded="false"><svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg><svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+</div></nav>
+
+<main class="wrap doc">
+  <aside class="toc">
+    <p>UI 接入规范</p>
+    <a href="#tracks">双轨选型与起步</a>
+    <a href="#tokens">设计变量与稳定类名</a>
+    <a href="#templates">三套业务布局模板</a>
+    <a href="#redlines">十条 UI 准入红线</a>
+  </aside>
+
+  <article>
+    <p class="eyebrow">文档 · 界面规范</p>
+    <h1>插件 UI 视觉与交互接入（v2）</h1>
+    <p class="lede">引入同源样式套件并消费统一设计变量与线性图标，无需额外 UI 框架即可直接融入桌面主题。</p>
+
+    <div class="callout"><b>一段话说清楚。</b>快捷入口走宿主原生插槽（轨道 A）；完整工作台与多账号设置走隔离页面（轨道 B），HTML 只需引入 <code>/_host/kit.css</code> 并读取预加载自动同步的 <code>--ib-*</code> 变量与 <code>#ib-icon-*</code> 图标，严禁自绘第二套顶栏与左侧导航。</div>
+
+    <h2 id="tracks"><a class="anchor" href="#tracks">双轨选型与起步</a></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>场景</th><th>接入轨道</th><th>视觉同步保障</th></tr></thead>
+      <tbody>
+        <tr><td>导航、快捷图标、开始页卡片、Dock 标签、设置类目</td><td><b>轨道 A（声明式插槽）</b></td><td>宿主原生渲染，无插件前端脚本</td></tr>
+        <tr><td>业务工作台、订单表、单据检查器、连接管理页</td><td><b>轨道 B（隔离视图）</b></td><td>自动注入主题变量与 40 枚线性 SVG Sprite，零闪烁换肤</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="code">
+      <span class="lang">dist/ui/workbench/index.html</span>
+      <pre>&lt;!doctype html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8" /&gt;
+  &lt;link rel="stylesheet" href="/_host/kit.css" /&gt;
+&lt;/head&gt;
+&lt;body class="ib-page"&gt;
+  &lt;div class="ib-page-head"&gt;
+    &lt;div&gt;
+      &lt;h1&gt;&lt;svg class="ib-ic ib-ic-lg tone-mint"&gt;&lt;use href="#ib-icon-store" /&gt;&lt;/svg&gt; 多店铺订单工作台&lt;/h1&gt;
+      &lt;p&gt;工作区战略隔离，可将单据引用交给助手&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button id="sync" class="ib-btn ib-btn-primary" type="button"&gt;同步最新订单&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;script src="./app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+    </div>
+
+    <h2 id="tokens"><a class="anchor" href="#tokens">设计变量与稳定类名</a></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>类别</th><th>核心类名 / 变量</th><th>用法约束</th></tr></thead>
+      <tbody>
+        <tr><td><b>表面与文字</b></td><td><code>--ib-sheet-bg</code>、<code>--ib-tint-1..3</code>、<code>--ib-ink..3</code></td><td>页面保持透明底直融纸面，禁止写死十六进制色值</td></tr>
+        <tr><td><b>页面与分栏</b></td><td><code>.ib-page</code>、<code>.ib-page-head</code>、<code>.ib-section-div</code>、<code>.ib-split</code>、<code>.ib-inspector</code></td><td>左主表右检查器，保留干净呼吸留白</td></tr>
+        <tr><td><b>控件与输入</b></td><td><code>.ib-btn</code>、<code>.ib-btn-primary</code>、<code>.ib-btn-ghost</code>、<code>.ib-btn-danger</code>、<code>.ib-input</code>、<code>.ib-select</code>、<code>.ib-switch</code></td><td>高对比无彩色主按钮，支持清晰焦点环</td></tr>
+        <tr><td><b>指标与表格</b></td><td><code>.ib-metrics</code>、<code>.ib-metric-tile</code>、<code>.ib-table</code>、<code>.ib-list</code>、<code>.ib-row</code></td><td>开启等宽数字（<code>tabular-nums</code>），去除竖线网格</td></tr>
+        <tr><td><b>状态与图标</b></td><td><code>.ib-dot</code>、<code>.ib-chip</code>、<code>.ib-ref-pill</code>、<code>.ib-ic</code>（<code>.tone-blue/.gold/.mint/.coral</code>）</td><td>仅限 40 枚内置 1.5px 线性 Lucide Sprite</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="templates"><a class="anchor" href="#templates">三套业务布局模板</a></h2>
+    <ol class="steps">
+      <li><b>工作台（WorkbenchLayout）</b><code>.ib-page-head</code> + 3–4 列 <code>.ib-metrics</code> + <code>.ib-split</code>（左洁净表格 + 右 <code>240px</code> 检查器），底部调用 <code>window.ibasePlugin.ui.setActionBar</code> 更新状态栏。</li>
+      <li><b>主从分栏（SplitMasterDetail）</b>左 <code>280px</code> 列表（<code>--ib-tint-2</code> 高亮选中）+ 右详情面板，窄画布下退化为单栏。</li>
+      <li><b>分组表单（SettingsFormLayout）</b>最大宽 <code>640px</code> 左对齐，按 <code>.ib-section-div</code> 分隔多账号连接与工作区范围策略。</li>
+    </ol>
+
+    <h2 id="redlines"><a class="anchor" href="#redlines">十条 UI 准入红线</a></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>红线条款</th><th>合格标准</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>零外框重复</td><td>不自绘顶栏、窗口按钮、主导航或第二套底栏</td></tr>
+        <tr><td>2</td><td>透明背景直融</td><td><code>html / body</code> 透明背景，不盖不透明遮罩</td></tr>
+        <tr><td>3</td><td>强制消费 Token</td><td>全量使用 <code>--ib-*</code>，切换主题零闪烁同步</td></tr>
+        <tr><td>4</td><td>对比度达标</td><td>正文 ≥ 4.5:1，输入边框与焦点环 ≥ 3:1</td></tr>
+        <tr><td>5</td><td>克制零噪声</td><td>禁用霓虹渐变、大发光阴影与无关入场动效</td></tr>
+        <tr><td>6</td><td>唯一图标家族</td><td>只用 <code>#ib-icon-*</code>，不混用 Emoji 与实心卡通图标</td></tr>
+        <tr><td>7</td><td>无框线呼吸密度</td><td>避免多层套盒，行高 ≥ 40px，数字等宽对齐</td></tr>
+        <tr><td>8</td><td>不劫持快捷键</td><td>不拦截 <code>Ctrl+K / N / \ / . / ,</code> 宿主全局快捷键</td></tr>
+        <tr><td>9</td><td>局部过期降级</td><td>单个连接失效须明确标注“部分数据”并可就地重登</td></tr>
+        <tr><td>10</td><td>全键盘与高分屏</td><td>100%–150% DPI 与 640px 宽无横向溢出，Tab/Esc 通畅</td></tr>
+      </tbody>
+    </table></div>
+  </article>
+</main>
+
+<footer><div class="wrap">
+  <span>Ibase 文档 · Spec v2</span>
+  <div class="links">
+    <a href="./plugin-guide.html">插件开发规范</a>
+    <a href="./index.html">返回概览</a>
+    <a href="https://github.com/eric-xdp/ibase">GitHub</a>
+  </div>
+</div></footer>
+
+<script src="./assets/site.js"></script>
+</body>
+</html>
