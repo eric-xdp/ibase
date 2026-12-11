@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#08080b" />
+  <title>Docs — Ibase 插件开发与接入规范 (Spec v2.4)</title>
+  <meta name="description" content="Ibase Spec v2.4 完整开发手册：快速开始、客户端架构、5 类插件形态、MCP 联邦接入、@ibase/plugin-sdk/swr 边界、UI 严格 CSP 规范与私有源发布。" />
+  <script>
+  (() => {
+    let mode = "dark";
+    try { mode = localStorage.getItem("ibase-docs-theme") || "dark"; } catch {}
+    const q = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
+      document.documentElement.dataset.theme = t;
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = t === "dark" ? "#08080b" : "#fafafa";
+    };
+    q.addEventListener("change", () => mode === "system" && apply());
+    window.setTheme = (m) => { mode = m; try { localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
+    window.themeMode = () => mode;
+    apply();
+  })();
+  </script>
+  <link rel="stylesheet" href="./assets/site.css" />
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a class="brand" href="./index.html">
+    <img src="./assets/logo.svg" width="24" height="24" alt="Ibase" />
+    <span>Ibase</span>
+    <span class="brand-badge">Spec v2.4</span>
+  </a>
+  <div class="links">
+    <a href="./index.html">概览</a>
+    <a href="./docs.html" aria-current="page">文档中心 Docs</a>
+    <a href="./docs.html#spec-v24">插件规范</a>
+    <a href="./docs.html#ui-csp">UI 规范</a>
+    <a href="./docs.html#architecture">架构与隔离</a>
+  </div>
+  <div class="nav-actions">
+    <button class="search-pill" type="button" aria-label="检索文档">
+      <span>检索规范...</span>
+      <span class="kbd">⌘K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer" aria-label="ibase-community" title="GitHub: eric-xdp/ibase-community">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+    <button class="icon-btn theme" type="button" aria-label="切换主题">
+      <svg class="i-system" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11.25V14"/></svg>
+      <svg class="i-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>
+      <svg class="i-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z"/></svg>
+    </button>
+    <button class="icon-btn menu" type="button" aria-label="导航菜单" aria-expanded="false">
+      <svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>
+      <svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+    </button>
+  </div>
+</div></nav>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" aria-label="文档导航">
+    <div class="docs-group">
+      <p class="docs-group-title">入门与架构</p>
+      <nav class="docs-nav">
+        <a href="#quickstart" class="active">快速开始与热重载</a>
+        <a href="#architecture">客户端架构与隔离存储</a>
+        <a href="#templates">5 类插件形态脚手架</a>
+      </nav>
+    </div>
+    <div class="docs-group">
+      <p class="docs-group-title">Spec v2.4 核心契约</p>
+      <nav class="docs-nav">
+        <a href="#spec-v24">Manifest 与 500 动作</a>
+        <a href="#mcp-federation">外部 MCP 联邦接入</a>
+        <a href="#model-providers">模型供应商与角色清单</a>
+      </nav>
+    </div>
+    <div class="docs-group">
+      <p class="docs-group-title">SDK 与运行期护栏</p>
+      <nav class="docs-nav">
+        <a href="#sdk-swr">@ibase/plugin-sdk 与 SWR 边界</a>
+        <a href="#errors-ledger">10 类错误码与四态台账</a>
+        <a href="#ui-csp">UI 接入与严格 CSP 规范</a>
+        <a href="#cli-feed">CLI 门禁与私有源发布</a>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="docs-article">
+    <p class="eyebrow">Ibase Documentation · Spec v2.4</p>
+    <h1>插件开发与接入规范</h1>
+    <p>本文档覆盖 Ibase 桌面工作台的架构边界、Spec v2.4 插件清单契约、L0-L3 通用 MCP 联邦接入、<code>@ibase/plugin-sdk</code> 开发工具包以及私有插件源发布门禁。外部团队无需接触客户端源码，仅凭 Node 24 与发行版客户端即可完成全流程研发。</p>
+
+    <div class="callout info">
+      <strong>核心设计原则（对标 Magpie / VS Code / Obsidian）</strong>：零客户端源码依赖、不维护“假宿主模拟器”。发行版 <code>Ibase.exe</code> 本身就是唯一真运行时，通过 <code>--dev-plugin</code> 原地 350ms 防抖热重载联调。
+    </div>
+
+    <h2 id="quickstart">1. 快速开始与热重载</h2>
+    <h3>阶段一：纯 Node 24 离线开发与单测</h3>
+    <p>团队或个人开发者只需安装 Node.js &gt;= 24.0.0（原生内置 <code>node:sqlite</code> 与 <code>node --test</code>）：</p>
+    <div class="code"><pre><code># 1. 一键初始化完整插件工作区（含 dev 脚本、feed 策略模板与首个示例插件）
+ibase-plugin init-workspace ./my-plugin-workspace --name "我的插件工作区" --first-plugin my-biz-suite --first-name "我的业务套件"
+
+# 2. 按形态生成合规插件骨架（默认 action-suite）
+ibase-plugin create --template action-suite --id my-biz-suite --name "我的业务套件" --domain general --out ./my-biz-suite
+
+# 3. 离线运行单元测试与契约校验（100% 脱离客户端源码）
+node --test ./tests/*.test.mjs
+ibase-plugin validate ./my-biz-suite</code></pre></div>
+
+    <h3>阶段二：安装版客户端 350ms 热重载联调</h3>
+    <div class="code"><pre><code># 方式 A：通过 CLI 拉起已安装的 Ibase 客户端并挂载本地插件目录
+ibase-plugin dev ./my-biz-suite
+
+# 方式 B：直接向已安装的 Ibase.exe 传参（支持同时挂载多个本地目录）
+Ibase.exe --dev-plugin "D:\work\my-biz-suite"
+
+# 方式 C：源码开发态多 Profile 物理隔离双开（personal 5173 vs corp-dev 5174）
+npm run dev:profile -- --profile corp-dev --port 5174 --deployment ..\my-corp-plugins\dist-config\deployment.dev.json --plugin ..\my-corp-plugins\plugins\my-suite</code></pre></div>
+    <p>开启开发者模式后，修改服务代码或 React 构建产物（<code>vite build --watch</code> 输出到 <code>dist/</code>），客户端会在 <strong>350ms</strong> 内自动平滑重载服务进程与 UI 页面代次，可在 <strong>系统设置 → 通用 → 诊断与日志</strong> 中按插件过滤查看 <code>traceId</code> 结构化日志。</p>
+
+    <h2 id="architecture">2. 客户端架构与隔离存储</h2>
+    <ul>
+      <li><strong>中立主仓 + 外置 <code>deployment.json</code></strong>：主仓保持 100% 中立（BYOK 模式开箱即用）。注入 <code>deployment.json</code> 后自动切换为品牌定制客户端（L0 OAuth2 + PKCE 登录网关、Bootstrap 租户配置、自动更新源与私有插件 Feed）。</li>
+      <li><strong>四层物理隔离</strong>：每个工作区与插件连接槽拥有独立的 Electron Browser Partition、<code>plugin.sqlite</code> 数据库及 <code>&lt;userData&gt;/log/plugins/&lt;pluginId&gt;/service-YYYY-MM-DD.jsonl</code> 日志文件。</li>
+      <li><strong>L0 → L1 → L2 → L3 通用 MCP 调度</strong>：禁止将插件动作平铺注入模型上下文。所有内置工具与外部 MCP 统一走固定 Meta-Tools（<code>ibase_plugin_search</code> → <code>describe</code> → <code>invoke</code>），必要时派发独立专家子 Agent（L3）隔离执行。</li>
+      <li><strong>业务自持凭据边界</strong>：自 Spec v2.3 起已彻底移除 <code>service.platformAccess</code> 与 <code>ctx.platform.*</code>。企业登录、店铺凭据与第三方 API 请求全归插件进程自行维护，基座不再充当业务凭据保险箱。</li>
+    </ul>
+
+    <h2 id="templates">3. 5 类插件形态脚手架</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>模板 (<code>--template</code>)</th><th>需要 Service</th><th>需要 UI</th><th>适用场景与生成重点</th></tr></thead>
+      <tbody>
+        <tr><td><code>action-suite</code></td><td>是（on-demand）</td><td>推荐</td><td>模块化 <code>dist/service/</code>、最多 500 动作、SQLite Schema 与四态写台账</td></tr>
+        <tr><td><code>pure-mcp</code></td><td>仅动态凭据时</td><td>否</td><td>零动作纯外部 MCP 接入（<code>contributes.mcpServers[]</code>），默认 <code>federated</code></td></tr>
+        <tr><td><code>model-provider</code></td><td>是（on-demand）</td><td>可选</td><td>接入 OpenAI 兼容模型列表、短期凭据刷新（<code>expiresAt</code>）与用量余额</td></tr>
+        <tr><td><code>daemon-remote</code></td><td>是（daemon）</td><td>可选</td><td>常驻远程协同网关、<code>service.remote</code> 事件/控制与指数退避重连</td></tr>
+        <tr><td><code>agent-profile</code></td><td>否</td><td>否</td><td>纯声明式角色技能包（<code>agents[]</code> + <code>prompts/*.md</code> + <code>skills/*/SKILL.md</code>）</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="spec-v24">4. Spec v2.4 Manifest 与 500 动作契约</h2>
+    <p><code>plugin.json</code> 遵循 <code>@ibase/plugin-sdk/schema/plugin.schema.json</code>（JSON Schema Draft 2020-12）：</p>
+    <ul>
+      <li><strong>动作上限提升至 500</strong>：配合通用 MCP 懒加载检索，插件可声明最多 500 个 <code>service.actions[]</code>。</li>
+      <li><strong>检索元数据</strong>：插件级可配 <code>summary</code>（≤ 200 字符）与 <code>domains[]</code>（≤ 32 项、每项 ≤ 48 字符）；动作级可配 <code>domain</code> 与 <code>tags[]</code>（≤ 16 项），显著提升多插件召回准确率。</li>
+      <li><strong>最小暴露原则</strong>：仅供插件自身 UI 调用的动作必须标注 <code>"exposure": "ui-only"</code>，宿主会在联邦调度层拦截外部直接调用；面向 Agent 的动作必须声明完整 <code>inputSchema</code>。</li>
+    </ul>
+
+    <h2 id="mcp-federation">5. 外部 MCP 联邦接入（<code>contributes.mcpServers[]</code>）</h2>
+    <p>Spec v2.4 支持插件声明最多 <strong>8</strong> 个外部原生 MCP 服务，支持 <code>http</code> 与 <code>stdio</code> 两种互斥传输协议，且默认以 <code>exposure: "federated"</code> 索引进 <code>CapabilitySearch</code>：</p>
+    <div class="code"><pre><code>{
+  "contractVersion": 2,
+  "id": "acme-mcp-bridge",
+  "category": "mcp",
+  "contributes": {
+    "mcpServers": [
+      {
+        "id": "erp-http",
+        "name": "ERP 远程联邦服务",
+        "transport": "http",
+        "url": "https://mcp.example.com/v1/mcp",
+        "exposure": "federated",
+        "defaultSideEffect": "write",
+        "timeoutMs": 30000,
+        "credentialsAction": "mcp.issueCredentials"
+      },
+      {
+        "id": "local-sqlite-stdio",
+        "name": "本地只读分析工具",
+        "transport": "stdio",
+        "command": "node",
+        "args": ["./bin/mcp-server.mjs"],
+        "exposure": "federated",
+        "defaultSideEffect": "read"
+      }
+    ]
+  }
+}</code></pre></div>
+    <div class="callout warn">
+      <strong>安全校验红线</strong>：<code>http</code> 仅允许 <code>https://</code> 且禁止 URL 内嵌明文账号密码；<code>stdio</code> 的 <code>command</code> 严禁包含 Shell 注入元字符；声明 <code>credentialsAction</code> 时必须同时定义 <code>service</code> 及对应动作。
+    </div>
+
+    <h2 id="model-providers">6. 模型供应商与跨引擎角色清单</h2>
+    <ul>
+      <li><strong><code>contributes.modelProviders[]</code></strong>：最多声明 8 个 <code>openai-compatible</code> 供应商，提供 <code>modelsAction</code>、<code>credentialsAction</code>（返回 <code>expiresAt</code> 短期凭据与 <code>available</code> 状态）及可选 <code>usageAction</code>。当上游不可用时返回 <code>available: false</code>，宿主将自动优雅降级。</li>
+      <li><strong><code>agents[]</code> 角色清单</strong>：最多声明 8 个跨 Harness 通用角色（含 <code>id</code> / <code>name</code> / <code>description</code> / <code>promptFile</code> / <code>recommendedSkills[]</code> / <code>preferredHarnessId</code> / <code>preferredModelId</code>），其中 <code>promptFile</code> 必须为插件目录内相对 <code>.md</code> 路径且 ≤ 32 KiB。</li>
+    </ul>
+
+    <h2 id="sdk-swr">7. <code>@ibase/plugin-sdk</code> 与 SWR 同步边界</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>导出路径</th><th>核心职责</th></tr></thead>
+      <tbody>
+        <tr><td><code>@ibase/plugin-sdk/runtime</code></td><td>零依赖运行期助手：10 类错误码、四态写台账常量、信封构造器、分页归一化、Schema 校验</td></tr>
+        <tr><td><code>@ibase/plugin-sdk/swr</code></td><td>轻量 SWR 后台同步协调器（<code>inFlight</code> 去重、分级 TTL、结构指纹 Diff、失败退避）</td></tr>
+        <tr><td><code>@ibase/plugin-sdk/testing</code></td><td>纯 Node 24 离线测试底座：内存 SQLite、Route Fetch Mock、<code>assertModelProviderContract</code>、<code>assertMcpServerManifestContract</code>、<code>createMockMcpHttpServer</code></td></tr>
+        <tr><td><code>@ibase/plugin-sdk/contracts/manifest-conformance-fixtures.json</code></td><td>跨 CLI、Python 校验器与 <code>ibase-client</code> 宿主共享的规范一致性测试夹具</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn">
+      <strong><code>@ibase/plugin-sdk/swr</code> 严格禁用红线</strong>：<br />
+      1. 写前强一致校验（不可逆外部写操作前必须实时强查 + 四态台账）；<br />
+      2. OAuth 令牌或短期凭据精确续期（必须按 <code>expiresAt</code> 精确刷新）；<br />
+      3. 大明细表全量指纹比对（订单/流水必须走游标/时间窗口增量 + SQLite 复合主键 <code>UPSERT</code>）；<br />
+      4. WebSocket / SSE 实时 Push 流（严禁退化为 SWR 轮询）。
+    </div>
+
+    <h2 id="errors-ledger">8. 10 类错误码与四态写台账</h2>
+    <p>所有 Service 动作严禁自造顶层错误码，也禁止失败时伪造空成功 <code>ok: true</code>，细分原因统一放入 <code>error.subCode</code>：</p>
+    <ul>
+      <li><strong>硬熔断（<code>retryable: false</code>）</strong>：<code>AUTH_EXPIRED</code>、<code>CAPTCHA_REQUIRED</code></li>
+      <li><strong>可退避重试</strong>：<code>RATE_LIMITED</code>、<code>TIMEOUT</code>、<code>UPSTREAM_ERROR</code></li>
+      <li><strong>不可重试业务错误</strong>：<code>PERMISSION_DENIED</code>、<code>INVALID_PARAMS</code>、<code>NOT_FOUND</code>、<code>CONFLICT</code>、<code>NOT_CONFIGURED</code></li>
+    </ul>
+    <p>外部不可逆写操作必须在 <code>plugin.sqlite</code> 中严格记录四态写台账：<code>not_sent → uncertain → succeeded | rejected</code>。若发生超时或网络中断，必须标为 <code>uncertain</code> 并在后续回查对账，严禁盲目重发导致重复扣款或重复下单。</p>
+
+    <h2 id="ui-csp">9. UI 接入与严格 CSP 规范</h2>
+    <ul>
+      <li><strong>独立沙盒页面</strong>：推荐 React 19 + TypeScript + Vite 多入口构建到 <code>dist/ui/</code>，通过 <code>window.ibasePlugin</code> 预加载桥与 Service 动作通信。</li>
+      <li><strong>严格 CSP 策略</strong>：禁止内联 <code>&lt;script&gt;</code>、禁止 <code>eval</code> / <code>new Function</code>、禁止加载外部 CDN 脚本与样式，所有静态资源必须随插件包本地打包。</li>
+      <li><strong>宿主主题与双语联动</strong>：引入 <code>@ibase/plugin-sdk/i18n</code> 桥接宿主 <code>/_host/i18n.js</code>，并通过 CSS 变量自动响应宿主深色/浅色主题切换。</li>
+    </ul>
+
+    <h2 id="cli-feed">10. CLI 门禁校验与私有源发布</h2>
+    <div class="code"><pre><code># 1. 全量静态与一致性门禁（校验 connectors、slots、inputSchema、LF 换行、秘钥扫描）
+ibase-plugin validate ./my-biz-suite
+
+# 2. 打包确定性发布 ZIP（纯 Node 24 ZIP_STORED）
+ibase-plugin pack ./my-biz-suite --out ./dist-feed/my-biz-suite-0.1.0.zip
+
+# 3. 生成私有插件源 catalog.json（支持 optional / recommended / required 更新策略）
+ibase-plugin build-feed --dir ./plugins --base-url https://api.example.com/v1/plugins/artifacts --out ./dist-feed/catalog.json --policy-file ./feed-policies.json</code></pre></div>
+  </main>
+
+  <aside class="docs-toc" aria-label="本页目录">
+    <h4>On this page</h4>
+    <a href="#quickstart">1. 快速开始与热重载</a>
+    <a href="#architecture">2. 客户端架构与隔离存储</a>
+    <a href="#templates">3. 5 类插件形态脚手架</a>
+    <a href="#spec-v24">4. Spec v2.4 清单契约</a>
+    <a href="#mcp-federation">5. 外部 MCP 联邦接入</a>
+    <a href="#model-providers">6. 模型供应商与角色清单</a>
+    <a href="#sdk-swr">7. SDK 与 SWR 边界</a>
+    <a href="#errors-ledger">8. 错误码与四态台账</a>
+    <a href="#ui-csp">9. UI 与严格 CSP 规范</a>
+    <a href="#cli-feed">10. CLI 门禁与私有源</a>
+  </aside>
+</div>
+
+<footer><div class="wrap foot-row">
+  <span>Ibase Platform · Spec v2.4 Documentation</span>
+  <div class="foot-links">
+    <a href="./index.html">返回首页</a>
+    <a href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer">eric-xdp/ibase-community</a>
+  </div>
+</div></footer>
+
+<script src="./assets/site.js"></script>
+</body>
+</html>

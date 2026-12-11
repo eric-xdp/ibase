@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#fafafa" />
-  <title>Ibase — Windows 本机优先的通用 AI 工作台与插件平台</title>
-  <meta name="description" content="将受控 AI 助手、工作区隔离浏览器与多账号业务插件融于一身的桌面工作台。数据留在本机，操作先审批后执行。" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#08080b" />
+  <title>Ibase — Windows 本机优先的通用 AI 工作台与 Spec v2.4 插件平台</title>
+  <meta name="description" content="将多模型 Agent 工作台、工作区全隔离浏览器、L0-L3 通用 MCP 联邦与 Spec v2.4 沙盒业务插件融于一身。数据留在本机，外置 deployment.json 零泄露部署。" />
   <script>
   (() => {
-    let mode = "system";
-    try { mode = localStorage.getItem("ibase-docs-theme") || "system"; } catch {}
+    let mode = "dark";
+    try { mode = localStorage.getItem("ibase-docs-theme") || "dark"; } catch {}
     const q = matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
       const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
       document.documentElement.dataset.theme = t;
       const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.content = t === "dark" ? "#0b0b0c" : "#fafafa";
+      if (m) m.content = t === "dark" ? "#08080b" : "#fafafa";
     };
     q.addEventListener("change", () => mode === "system" && apply());
-    window.setTheme = (m) => { mode = m; try { m === "system" ? localStorage.removeItem("ibase-docs-theme") : localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
+    window.setTheme = (m) => { mode = m; try { localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
     window.themeMode = () => mode;
     apply();
   })();
@@ -29,186 +29,241 @@
 <body>
 
 <nav id="nav"><div class="wrap">
-  <a class="brand" href="./index.html"><img src="./assets/logo.svg" width="24" height="24" alt="" /><span>Ibase</span></a>
+  <a class="brand" href="./index.html">
+    <img src="./assets/logo.svg" width="24" height="24" alt="Ibase" />
+    <span>Ibase</span>
+    <span class="brand-badge">Spec v2.4</span>
+  </a>
   <div class="links">
-    <a href="./index.html" aria-current="page">项目概览</a>
-    <a href="./quickstart.html">快速开始</a>
-    <a href="./architecture.html">架构与存储</a>
-    <a href="./plugin-guide.html">插件开发规范</a>
-    <a href="./ui-guide.html">UI 接入规范</a>
+    <a href="./index.html" aria-current="page">概览</a>
+    <a href="./docs.html">文档中心 Docs</a>
+    <a href="./docs.html#spec-v24">插件规范</a>
+    <a href="./docs.html#ui-csp">UI 规范</a>
+    <a href="./docs.html#architecture">架构与隔离</a>
   </div>
-  <button class="icon-btn search-btn" type="button" aria-label="检索文档" title="检索文档"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14"/></svg></button>
-  <a class="icon-btn" href="https://github.com/eric-xdp/ibase" aria-label="GitHub" title="GitHub 仓库"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
-  <button class="icon-btn theme" type="button" aria-label="切换主题"><svg class="i-system" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11.25V14"/></svg><svg class="i-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg><svg class="i-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z"/></svg></button>
-  <button class="icon-btn menu" type="button" aria-label="导航菜单" aria-expanded="false"><svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg><svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+  <div class="nav-actions">
+    <button class="search-pill" type="button" aria-label="检索文档">
+      <span>检索规范...</span>
+      <span class="kbd">⌘K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer" aria-label="ibase-community" title="GitHub: eric-xdp/ibase-community">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+    <button class="icon-btn theme" type="button" aria-label="切换主题">
+      <svg class="i-system" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11.25V14"/></svg>
+      <svg class="i-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>
+      <svg class="i-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z"/></svg>
+    </button>
+    <button class="icon-btn menu" type="button" aria-label="导航菜单" aria-expanded="false">
+      <svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>
+      <svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+    </button>
+  </div>
 </div></nav>
 
-<main class="wrap home-main">
-  <header class="hero">
-    <p class="eyebrow">Windows 本机优先 · AI 工作台 · 开放插件平台</p>
-    <h1>一个本地工作台，<br /><span>驾驭助手、网页与业务插件。</span></h1>
-    <p class="lede">将智能对话、按项目隔离的内置浏览器与多账号业务插件融为一体。计算与数据都留在本机清晰边界内，关键写操作由你确认后再执行。</p>
-    <div class="chips">
-      <span class="chip"><b>免环境开箱</b> 自带运行底座</span>
-      <span class="chip"><b>模型密钥自备</b> 加密落盘管理</span>
-      <span class="chip"><b>工作区全隔离</b> 浏览登录不串号</span>
-      <span class="chip"><b>插件热插拔</b> 进程与数据独立</span>
-    </div>
-    <div class="cta">
-      <a class="btn" href="./quickstart.html">快速开始</a>
-      <a class="btn ghost" href="./plugin-guide.html">插件开发规范</a>
-    </div>
-  </header>
+<section class="hero-shell">
+  <div class="hero-canvas-wrap">
+    <canvas id="hero-graph" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="hero-pill">
+          <span class="pulse-dot"></span>
+          <span>Windows-first Local AI Workbench · Spec v2.4</span>
+        </div>
+        <h1>本机优先的 AI 工作台，<br /><span class="gradient-text">为开放业务插件而生。</span></h1>
+        <p class="hero-lede">
+          把多模型 Agent、工作区全隔离浏览器、L0-L3 通用 MCP 联邦与独立沙盒业务插件融于一体。
+          数据与密钥留在本机清晰边界内，外部写操作先审批、记台账、后执行。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="./docs.html">阅读开发与接入规范</a>
+          <a class="btn btn-ghost" href="./docs.html#quickstart">5 分钟快速上手</a>
+        </div>
+        <div class="cmd-bar">
+          <div class="cmd-tabs" role="tablist">
+            <button class="cmd-tab active" type="button" data-cmd="npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite">初始化工作区</button>
+            <button class="cmd-tab" type="button" data-cmd="Ibase.exe --dev-plugin &quot;D:\work\my-suite&quot;">350ms 热重载</button>
+            <button class="cmd-tab" type="button" data-cmd="npm run dev:profile -- --profile corp-dev --port 5174 --plugin .\my-suite">Profile 双开</button>
+          </div>
+          <div class="cmd-body">
+            <code id="hero-cmd-code">npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite</code>
+            <button class="cmd-copy" id="hero-cmd-copy" type="button">复制</button>
+          </div>
+        </div>
+      </div>
 
-  <div class="shot-wide">
-    <img class="for-light" src="./assets/shots/home-light.png" width="1280" height="800" alt="Ibase 桌面工作台首页（浅色主题）" />
-    <img class="for-dark" src="./assets/shots/home-dark.png" width="1280" height="800" alt="Ibase 桌面工作台首页（深色主题）" />
-    <p class="shot-caption">桌面工作台主界面：左侧管理工作区与插件入口，中央专注会话输入与常用能力卡片。</p>
+      <div class="hero-hud">
+        <div class="hud-status">
+          <div class="hud-label" id="hud-label">HOST KERNEL</div>
+          <div class="hud-title" id="hud-title">Ibase Core</div>
+          <p class="hud-desc" id="hud-desc">悬停右侧脑图节点，实时查看客户端底座与 Spec v2.4 联邦拓扑。</p>
+        </div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <section class="home-section">
-    <p class="eyebrow">工作原理</p>
-    <h2>先筑可信底座，再长开放业务插件。</h2>
-    <p class="sub">宿主负责模型连接、文件权限审批、账号隔离与本地存储托管；插件只需专注业务页面、数据统计与操作流程。</p>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">客户端核心亮点</p>
+      <h2>中立底座与业务解耦，兼顾个人效率与企业级治理。</h2>
+      <p>无需接触客户端源码，仅凭标准契约与发行版二进制即可完成离线单测、真机热重载与私有源静默分发。</p>
+    </div>
 
-    <div class="flow">
-      <div class="col">
-        <h3>日常办公与协同</h3>
-        <ul>
-          <li>多工作区文档整理<span>目录隔离</span></li>
-          <li>工作区内置浏览器<span>独立登录态</span></li>
-          <li>定时巡检与报告<span>后台调度</span></li>
-          <li>模型密钥自主切换<span>本地加密</span></li>
-        </ul>
+    <div class="bento">
+      <article class="bento-card span-2">
+        <div class="bento-icon">L0-L3</div>
+        <h3>L0 → L1 → L2 → L3 通用 MCP 联邦调度</h3>
+        <p>彻底告别 500+ 插件动作平铺导致的上下文爆炸。所有内置与外部原生 MCP（`http` / `stdio`）统一经固定 Meta-Tools 暴露，通过 `ibase_plugin_search` 混合检索召回，按需 `describe / invoke`，重任务交由隔离专家子 Agent 执行。</p>
+        <div class="tag-row">
+          <span class="tag">500 Actions 上限</span>
+          <span class="tag">contributes.mcpServers[]</span>
+          <span class="tag">federated 懒加载</span>
+          <span class="tag">0 路由小模型开销</span>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-icon">BYOK</div>
+        <h3>多模型供应商热插拔</h3>
+        <p>既支持自备 API Key 开箱即用，也支持插件通过 `contributes.modelProviders[]` 动态注入 OpenAI 兼容模型列表、短期凭据与用量余额。</p>
+        <div class="tag-row">
+          <span class="tag">modelProviders[]</span>
+          <span class="tag">available 降级</span>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-icon">ISO</div>
+        <h3>工作区全隔离内置浏览器</h3>
+        <p>每个工作区与插件账号槽位拥有独立的 Electron Partition、Cookie 与 SQLite 存储，电商/企微多账号并行登录永不串号。</p>
+        <div class="tag-row">
+          <span class="tag">独立 userData</span>
+          <span class="tag">dev:profile 双开</span>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-icon">350ms</div>
+        <h3>Spec v2.4 沙盒插件与热重载</h3>
+        <p>插件运行在独立 Node 24 子进程与严格 CSP 沙盒页面中。通过 `Ibase.exe --dev-plugin` 原地 350ms 防抖热重载，无需客户端源码。</p>
+        <div class="tag-row">
+          <span class="tag">5 类模板</span>
+          <span class="tag">SWR 缓存协调</span>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-icon">LEDGER</div>
+        <h3>全链路 traceId 与四态写台账</h3>
+        <p>每次调用透传唯一 `traceId`，落盘至轻量 SQLite + 插件独立 JSONL 日志；不可逆写动作严格遵守 `not_sent → uncertain → succeeded | rejected`。</p>
+        <div class="tag-row">
+          <span class="tag">10 类标准错误码</span>
+          <span class="tag">双层遥测</span>
+        </div>
+      </article>
+
+      <article class="bento-card span-2">
+        <div class="bento-icon">DEPLOY</div>
+        <h3>外置 deployment.json 与分级私有插件源</h3>
+        <p>客户端主仓保持 100% 中立无业务泄露；打包或启动时挂载 `deployment.json` 即刻切换品牌、OAuth2 PKCE 登录与私有 Feed。业务套件通过 `optional / recommended / required` 三级策略静默升级，无需重打客户端。</p>
+        <div class="tag-row">
+          <span class="tag">L0 OAuth2 + PKCE</span>
+          <span class="tag">SHA-256 校验</span>
+          <span class="tag">minSupportedVersion</span>
+          <span class="tag">零泄露门禁</span>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="bento-icon">AGENTS</div>
+        <h3>跨 Harness 角色清单</h3>
+        <p>支持顶层 `agents[]` 声明专家角色提示词与推荐技能，统一调度 Claude Code、Codex、OpenCode 与 AGY 等多引擎执行。</p>
+        <div class="tag-row">
+          <span class="tag">agents[]</span>
+          <span class="tag">ACP JSON-RPC 2.0</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">桌面工作台实机界面</p>
+      <h2>双主题桌面体验，会话与业务插件协同工作。</h2>
+      <p>支持暗色/浅色主题自动同步，右上角可随时切换主题查看实机渲染效果。</p>
+    </div>
+
+    <div class="showcase">
+      <div class="showcase-bar">
+        <div class="showcase-tabs">
+          <button class="shot-tab active" type="button" data-dark="./assets/shots/home-dark.png" data-light="./assets/shots/home-light.png" data-cap="桌面工作台主界面：左侧管理工作区与插件入口，中央专注会话输入与常用能力卡片。">工作台首页</button>
+          <button class="shot-tab" type="button" data-dark="./assets/shots/plugins-ecosystem-dark.png" data-light="./assets/shots/plugins-ecosystem-light.png" data-cap="插件生态中心：统一管理已安装业务套件、私有源分级更新策略与 MCP 服务状态。">插件生态</button>
+          <button class="shot-tab" type="button" data-dark="./assets/shots/plugin-workbench-dark.png" data-light="./assets/shots/plugin-workbench-light.png" data-cap="独立插件工作台：严格 CSP 沙盒承载 React 业务页面，直接调用宿主 SWR 与 Service 能力。">插件工作台</button>
+          <button class="shot-tab" type="button" data-dark="./assets/shots/conversation-dock-dark.png" data-light="./assets/shots/conversation-dock-light.png" data-cap="对话停靠与审批流：Agent 触发写动作前自动弹出结构化审批卡片，结果带 traceId 可回溯。">对话停靠</button>
+        </div>
       </div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="hub">
-        <img src="./assets/logo.svg" width="38" height="38" alt="" />
-        <b>Ibase 可信底座</b>
-        <small>安全治理 · 隔离存储 · 审批网关</small>
-        <ul>
-          <li>三档权限与敏感动作确认卡</li>
-          <li>账号会话、工作区与插件三层隔离</li>
-          <li>宿主轻量配置与插件专属库分层</li>
-        </ul>
+      <div class="showcase-stage">
+        <img id="shot-dark" class="for-dark" src="./assets/shots/home-dark.png" width="1280" height="800" alt="Ibase 桌面工作台深色界面" />
+        <img id="shot-light" class="for-light" src="./assets/shots/home-light.png" width="1280" height="800" alt="Ibase 桌面工作台浅色界面" />
       </div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="col">
-        <h3>可插拔业务插件</h3>
-        <ul>
-          <li>多店铺订单与履约<span>独立账号</span></li>
-          <li>投放复盘与异常排查<span>局部降级</span></li>
-          <li>单据一键带入对话<span>防误操作</span></li>
-          <li>官方与社区双渠道<span>热装即用</span></li>
-        </ul>
+      <div class="showcase-cap" id="shot-cap">桌面工作台主界面：左侧管理工作区与插件入口，中央专注会话输入与常用能力卡片。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">5 类官方插件形态</p>
+      <h2>一条 CLI 命令生成合规骨架。</h2>
+      <p>使用 `ibase-plugin create --template &lt;type&gt;` 即可生成通过宿主与 Python 校验器双重门禁的工程目录。</p>
+    </div>
+
+    <div class="tpl-grid">
+      <div class="tpl-card">
+        <code>action-suite</code>
+        <h4>全功能业务套件</h4>
+        <p>模块化 `dist/service/`、500 动作上限、SQLite Schema 与四态写台账。</p>
+      </div>
+      <div class="tpl-card">
+        <code>pure-mcp</code>
+        <h4>纯外部 MCP 接入</h4>
+        <p>零动作声明 `contributes.mcpServers[]`，支持 `http` / `stdio` 与联邦检索。</p>
+      </div>
+      <div class="tpl-card">
+        <code>model-provider</code>
+        <h4>模型供应商扩展</h4>
+        <p>接入 OpenAI 兼容模型列表、短期凭据刷新与用量余额统计。</p>
+      </div>
+      <div class="tpl-card">
+        <code>daemon-remote</code>
+        <h4>常驻远程网关</h4>
+        <p>`daemon` 生命周期、`service.remote` 事件与断线指数退避重连。</p>
+      </div>
+      <div class="tpl-card">
+        <code>agent-profile</code>
+        <h4>专家角色技能包</h4>
+        <p>纯声明式 `agents[]` + `prompts/*.md` + `skills/*/SKILL.md`，零代码接入。</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="home-section">
-    <div class="split">
-      <div>
-        <img class="for-light" loading="lazy" src="./assets/shots/plugin-workbench-light.png" width="1280" height="800" alt="Ibase 多店铺订单插件工作台（浅色主题）" />
-        <img class="for-dark" loading="lazy" src="./assets/shots/plugin-workbench-dark.png" width="1280" height="800" alt="Ibase 多店铺订单插件工作台（深色主题）" />
-      </div>
-      <div>
-        <p class="eyebrow">业务工作台</p>
-        <h2>同平台多账号并行，风格原生统一。</h2>
-        <p class="sub">插件界面直接继承宿主亮暗主题、字阶与底部状态栏，同时保持与核心底座的严格隔离。</p>
-        <ul>
-          <li><b>一家插件管理多家店铺</b> 同一业务后台可建立多条独立账号连接，并行聚合查询而不覆盖登录状态。</li>
-          <li><b>单店过期不拖垮全盘</b> 某一账号登录失效时仅局部提示重登，其余已在线店铺照常使用。</li>
-          <li><b>业务单据直接交给助手</b> 列表中的任意订单可附着为结构化上下文带入输入区，由你决定何时发送。</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="home-section">
-    <div class="split rev">
-      <div>
-        <p class="eyebrow">人机协同</p>
-        <h2>对话、文件与工作区侧栏同屏完成。</h2>
-        <p class="sub">在一个窗口内完成指令分析、引用核对与右侧工作区文件查阅，减少来回切换窗口的打断。</p>
-        <ul>
-          <li><b>工作区范围精准受控</b> 可按工作区设置连接白名单，杜绝跨项目操作错店铺或错账户。</li>
-          <li><b>执行缓存不污染项目目录</b> 依赖缓存与临时数据统一留在独立运行区，你的工作区始终保持整洁。</li>
-          <li><b>写操作与卸载完全可控</b> 退换货或修改动作须由人工点击审批；停用或卸载插件即刻清理后台进程。</li>
-        </ul>
-      </div>
-      <div>
-        <img class="for-light" loading="lazy" src="./assets/shots/conversation-dock-light.png" width="1280" height="800" alt="Ibase 对话与右侧工作区文件栏（浅色主题）" />
-        <img class="for-dark" loading="lazy" src="./assets/shots/conversation-dock-dark.png" width="1280" height="800" alt="Ibase 对话与右侧工作区文件栏（深色主题）" />
-      </div>
-    </div>
-  </section>
-
-  <section class="home-section">
-    <p class="eyebrow">底座原则</p>
-    <h2>克制、隔离、可长期演进。</h2>
-    <div class="grid">
-      <div>
-        <h3>双进程隔离</h3>
-        <p>界面展示、任务调度与插件后台各自独立运行，任意插件异常可单独强杀回收，不拖垮主桌面。</p>
-      </div>
-      <div>
-        <h3>存储清晰分层</h3>
-        <p>宿主轻量配置采用分立安全写入避免单点损坏；每个插件独享隔离本地数据库存放业务台账。</p>
-      </div>
-      <div>
-        <h3>登录凭据脱敏</h3>
-        <p>模型密钥经系统级加密保存；业务插件与智能体始终无法直接读取网站原始登录凭据。</p>
-      </div>
-      <div>
-        <h3>统一视觉规范</h3>
-        <p>插件界面与宿主共用色彩语义与线性图标体系，自动跟随系统亮暗切换，告别拼接割裂感。</p>
-      </div>
-      <div>
-        <h3>原生扩展生态</h3>
-        <p>既支持纯技能与提示词增强包，也支持包含独立界面、连接器与后台服务的完整业务工作台。</p>
-      </div>
-      <div>
-        <h3>数据一键重置</h3>
-        <p>卸载或更新插件默认保留既有配置与业务台账；需要彻底清空时可在管理页一键联动销毁。</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="home-section">
-    <p class="eyebrow">阅读文档</p>
-    <h2>按你的角色继续深入了解。</h2>
-    <div class="cards">
-      <a href="./quickstart.html">
-        <h3>快速开始与使用指南 →</h3>
-        <p>三步配置模型、了解三档权限护栏与插件管理方式。</p>
-      </a>
-      <a href="./architecture.html">
-        <h3>核心架构与存储模型 →</h3>
-        <p>查看五层进程安全边界、数据存储分层逻辑与三层隔离设计。</p>
-      </a>
-      <a href="./plugin-guide.html">
-        <h3>业务插件开发规范手册 →</h3>
-        <p>包结构红线、清单契约、前端桥接、独立服务与数据库开发约束。</p>
-      </a>
-      <a href="./ui-guide.html">
-        <h3>插件 UI 视觉接入规范 →</h3>
-        <p>双轨页面选型、样式套件类名清单、标准布局与十条接入红线。</p>
-      </a>
-    </div>
-  </section>
-</main>
-
-<footer><div class="wrap">
-  <span>Ibase 项目门户与规范文档</span>
-  <div class="links">
-    <a href="./quickstart.html">快速开始</a>
-    <a href="./architecture.html">架构与存储</a>
-    <a href="./plugin-guide.html">插件开发规范</a>
-    <a href="./ui-guide.html">UI 接入规范</a>
-    <a href="https://github.com/eric-xdp/ibase">GitHub</a>
+<footer><div class="wrap foot-row">
+  <span>Ibase Platform · Spec v2.4 · Windows-first Local AI Workbench</span>
+  <div class="foot-links">
+    <a href="./docs.html">文档中心 Docs</a>
+    <a href="./docs.html#spec-v24">插件开发规范</a>
+    <a href="./docs.html#ui-csp">UI 接入规范</a>
+    <a href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer">eric-xdp/ibase-community</a>
   </div>
 </div></footer>
 
+<script src="./assets/hero-graph.js"></script>
 <script src="./assets/site.js"></script>
 </body>
 </html>
