@@ -1043,11 +1043,14 @@ html[data-theme="light"] .m-ws-badge.amber { background: #fef1d4; color: #b4690e
 .tpl-card h4 { margin: 0 0 10px; font-size: 15.5px; font-weight: 600; line-height: 1.45; }
 .tpl-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.75; }
 
-/* Docs 3-column Layout — generous spacing & soft reading rhythm */
+/* Docs 3-column Layout — spacious wide-screen reading & code canvas */
+body.page-docs .wrap {
+  width: min(1560px, calc(100% - 64px));
+}
 .docs-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 220px;
-  gap: 44px;
+  grid-template-columns: 240px minmax(0, 1fr) 200px;
+  gap: 52px;
   padding: 52px 0 110px;
   align-items: start;
 }
@@ -1083,7 +1086,7 @@ html[data-theme="light"] .m-ws-badge.amber { background: #fef1d4; color: #b4690e
 }
 .docs-nav a.active { border-left-color: var(--accent); }
 
-.docs-article { min-width: 0; max-width: 780px; }
+.docs-article { min-width: 0; width: 100%; max-width: 1040px; margin: 0 auto; }
 .docs-article h1 {
   margin: 0 0 18px;
   font-size: clamp(28px, 3.2vw, 38px);
