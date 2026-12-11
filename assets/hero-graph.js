@@ -19,114 +19,113 @@
   const palette = () => {
     const light = document.documentElement.dataset.theme === 'light';
     return {
-      particle: light ? 'rgba(9, 9, 11, 0.24)' : 'rgba(255, 255, 255, 0.28)',
-      particleLine: light ? 'rgba(2, 132, 199, 0.14)' : 'rgba(56, 189, 248, 0.14)',
-      edge: light ? 'rgba(9, 9, 11, 0.14)' : 'rgba(255, 255, 255, 0.12)',
-      edgeActive: light ? 'rgba(2, 132, 199, 0.7)' : 'rgba(56, 189, 248, 0.75)',
-      nodeBg: light ? 'rgba(255, 255, 255, 0.92)' : 'rgba(14, 14, 19, 0.9)',
-      nodeBorder: light ? 'rgba(9, 9, 11, 0.18)' : 'rgba(255, 255, 255, 0.18)',
-      text: light ? '#09090b' : '#fafafa',
-      muted: light ? '#52525b' : '#a1a1aa',
-      accent: light ? '#0284c7' : '#38bdf8',
-      emerald: light ? '#059669' : '#10b981',
+      particle: light ? 'rgba(15, 23, 42, 0.16)' : 'rgba(203, 213, 225, 0.22)',
+      particleLine: light ? 'rgba(2, 132, 199, 0.13)' : 'rgba(86, 182, 247, 0.13)',
+      edge: light ? 'rgba(15, 23, 42, 0.10)' : 'rgba(255, 255, 255, 0.085)',
+      edgeActive: light ? 'rgba(2, 132, 199, 0.58)' : 'rgba(86, 182, 247, 0.62)',
+      nodeBg: light ? 'rgba(255, 255, 255, 0.92)' : 'rgba(18, 20, 29, 0.86)',
+      nodeBorder: light ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.13)',
+      text: light ? '#111827' : '#eceef4',
+      muted: light ? '#64748b' : '#949bb0',
+      accent: light ? '#0284c7' : '#56b6f7',
+      emerald: light ? '#059669' : '#34d399',
       violet: light ? '#7c3aed' : '#a78bfa'
     };
   };
 
-  // Mind-map topology nodes (positioned in right half on desktop, lower/center on mobile)
+  // Product-first mind-map nodes (clear, human language; zero developer jargon)
   const nodes = [
     {
       id: 'core',
-      label: 'Ibase Core',
-      tag: 'HOST KERNEL',
-      desc: 'Electron + React 19 + Pi 原生 RPC 本地工作台底座，零源码依赖扩展。',
-      rx: 0.73,
-      ry: 0.50,
+      label: 'Ibase 工作台',
+      tag: '核心中枢',
+      desc: '桌面端本地优先 AI 工作台，把对话助手、多账号浏览与业务插件融为一体。',
+      rx: 0.74,
+      ry: 0.43,
       r: 30,
       colorKey: 'accent'
     },
     {
-      id: 'mcp',
-      label: 'L0-L3 MCP 联邦',
-      tag: 'CAPABILITY SEARCH',
-      desc: '固定 Meta-Tools + ibase_plugin_search 混合检索，告别 500+ 动作上下文爆炸。',
-      rx: 0.56,
-      ry: 0.26,
-      r: 20,
+      id: 'tools',
+      label: '海量能力自动匹配',
+      tag: '智能调度',
+      desc: '说出目标即可从数百项业务工具中精准调用，复杂任务自动交由专家分身并行完成。',
+      rx: 0.58,
+      ry: 0.22,
+      r: 19,
       colorKey: 'emerald'
     },
     {
       id: 'models',
-      label: '多模型供应商',
-      tag: 'BYOK / PROVIDERS',
-      desc: '支持自有密钥与 contributes.modelProviders[] 插件动态接入并实时追踪用量。',
+      label: '多模型自由切换',
+      tag: '灵活选型',
+      desc: '支持自有密钥与团队统一模型服务，按任务自由切换模型，用量余额一目了然。',
       rx: 0.89,
-      ry: 0.24,
-      r: 20,
+      ry: 0.22,
+      r: 19,
       colorKey: 'violet'
     },
     {
       id: 'browser',
-      label: '工作区隔离浏览器',
-      tag: 'ISOLATED SESSION',
-      desc: 'Cookie、SQLite 与连接槽按工作区与插件物理隔离，多账号并行永不串号。',
-      rx: 0.54,
-      ry: 0.72,
-      r: 20,
+      label: '多账号隔离浏览',
+      tag: '互不串号',
+      desc: '不同项目与店铺拥有完全独立的登录态与本地缓存，多账号同时在线稳如磐石。',
+      rx: 0.57,
+      ry: 0.57,
+      r: 19,
       colorKey: 'accent'
     },
     {
-      id: 'sdk',
-      label: 'Spec v2.4 插件',
-      tag: '350MS HOT RELOAD',
-      desc: '5 类官方形态骨架 + Node 24 独立子进程 + --dev-plugin 原地热重载联调。',
+      id: 'plugins',
+      label: '业务插件随装随用',
+      tag: '开放生态',
+      desc: '按团队场景按需安装扩展套件，新功能静默平滑升级，日常工作无需中断重装。',
       rx: 0.90,
-      ry: 0.74,
-      r: 20,
+      ry: 0.55,
+      r: 19,
       colorKey: 'emerald'
     },
     {
-      id: 'trace',
-      label: 'traceId + 四态台账',
-      tag: 'OBSERVABILITY',
-      desc: '双层本地遥测与 not_sent -> uncertain -> succeeded|rejected 写保护。',
+      id: 'approval',
+      label: '关键操作先审后行',
+      tag: '安全护栏',
+      desc: '查询自动执行，改价、发单等写入动作必经人工确认，并留存完整执行轨迹。',
       rx: 0.74,
-      ry: 0.16,
-      r: 17,
+      ry: 0.14,
+      r: 16,
       colorKey: 'violet'
     },
     {
-      id: 'deploy',
-      label: 'deployment.json',
-      tag: 'ZERO-LEAK PACK',
-      desc: '中立底座外置品牌、OAuth2 与私有插件源策略，业务更新无需重打客户端。',
-      rx: 0.73,
-      ry: 0.84,
-      r: 17,
+      id: 'local',
+      label: '数据留在本机',
+      tag: '隐私可控',
+      desc: '对话记录、账号凭据与业务数据留在本地安全边界内，亦可一键定制企业专属版。',
+      rx: 0.65,
+      ry: 0.72,
+      r: 16,
       colorKey: 'accent'
     }
   ];
 
   const edges = [
-    ['core', 'mcp'],
+    ['core', 'tools'],
     ['core', 'models'],
     ['core', 'browser'],
-    ['core', 'sdk'],
-    ['core', 'trace'],
-    ['core', 'deploy'],
-    ['mcp', 'sdk'],
-    ['mcp', 'trace'],
-    ['sdk', 'browser'],
-    ['models', 'trace']
+    ['core', 'plugins'],
+    ['core', 'approval'],
+    ['core', 'local'],
+    ['tools', 'approval'],
+    ['models', 'approval'],
+    ['plugins', 'models'],
+    ['browser', 'local']
   ];
 
-  // Background ambient particles
-  const particles = Array.from({ length: 54 }, (_, i) => ({
+  const particles = Array.from({ length: 42 }, (_, i) => ({
     x: Math.random(),
     y: Math.random(),
-    vx: (Math.random() - 0.5) * 0.00035,
-    vy: (Math.random() - 0.5) * 0.00035,
-    size: (i % 3) + 1.1
+    vx: (Math.random() - 0.5) * 0.00022,
+    vy: (Math.random() - 0.5) * 0.00022,
+    size: (i % 2) + 1.15
   }));
 
   const resize = () => {
@@ -140,13 +139,19 @@
   };
 
   const nodePos = (n, time) => {
-    const mobile = w < 1024;
-    const baseRx = mobile ? (n.rx - 0.23) : n.rx;
-    const floatX = reduced ? 0 : Math.sin(time * 0.8 + n.rx * 10) * 5;
-    const floatY = reduced ? 0 : Math.cos(time * 0.7 + n.ry * 10) * 5;
+    const floatX = reduced ? 0 : Math.sin(time * 0.55 + n.rx * 11) * 4.5;
+    const floatY = reduced ? 0 : Math.cos(time * 0.5 + n.ry * 9) * 4.5;
     return {
-      x: Math.max(40, Math.min(w - 40, baseRx * w + floatX)),
-      y: Math.max(36, Math.min(h - 36, n.ry * h + floatY))
+      x: Math.max(48, Math.min(w - 48, n.rx * w + floatX)),
+      y: Math.max(44, Math.min(h - 44, n.ry * h + floatY))
+    };
+  };
+
+  const quadPoint = (a, ctrl, b, p) => {
+    const inv = 1 - p;
+    return {
+      x: inv * inv * a.x + 2 * inv * p * ctrl.x + p * p * b.x,
+      y: inv * inv * a.y + 2 * inv * p * ctrl.y + p * p * b.y
     };
   };
 
@@ -162,7 +167,6 @@
     const c = palette();
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Ambient particle field
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       if (!reduced) {
@@ -177,10 +181,8 @@
       ctx.fill();
 
       if (mouse.active) {
-        const dx = mouse.x - px;
-        const dy = mouse.y - py;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 140) {
+        const dist = Math.hypot(mouse.x - px, mouse.y - py);
+        if (dist < 145) {
           ctx.strokeStyle = c.particleLine;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -191,10 +193,9 @@
       }
     }
 
-    // Hide mind-map on narrow screens where hero text takes full width
-    if (w < 960) {
+    if (w < 1080) {
       if (!reduced) {
-        t += 0.016;
+        t += 0.014;
         requestAnimationFrame(draw);
       }
       return;
@@ -203,69 +204,71 @@
     const posMap = new Map();
     nodes.forEach((n) => posMap.set(n.id, nodePos(n, t)));
 
-    // 2. Mind-map edges + animated data pulse
     edges.forEach(([aId, bId], idx) => {
       const a = posMap.get(aId);
       const b = posMap.get(bId);
+      const mx = (a.x + b.x) * 0.5;
+      const my = (a.y + b.y) * 0.5;
+      const curveOffset = (idx % 2 === 0 ? 1 : -1) * 18;
+      const ctrl = { x: mx + curveOffset * 0.6, y: my - curveOffset };
+
       const isHot = hoveredNode && (hoveredNode.id === aId || hoveredNode.id === bId);
       ctx.strokeStyle = isHot ? c.edgeActive : c.edge;
-      ctx.lineWidth = isHot ? 1.6 : 1;
+      ctx.lineWidth = isHot ? 1.5 : 1;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      ctx.quadraticCurveTo(ctrl.x, ctrl.y, b.x, b.y);
       ctx.stroke();
 
       if (!reduced) {
-        const progress = (t * 0.45 + idx * 0.17) % 1;
-        const qx = a.x + (b.x - a.x) * progress;
-        const qy = a.y + (b.y - a.y) * progress;
-        ctx.fillStyle = isHot ? c.accent : c.emerald;
+        const progress = (t * 0.34 + idx * 0.19) % 1;
+        const pt = quadPoint(a, ctrl, b, progress);
+        const pulseColor = isHot ? c.accent : c.emerald;
+        const glow = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, 7);
+        glow.addColorStop(0, pulseColor);
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(qx, qy, isHot ? 2.8 : 2, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
         ctx.fill();
       }
     });
 
-    // 3. Mind-map nodes
     nodes.forEach((n) => {
       const p = posMap.get(n.id);
       const isHover = hoveredNode && hoveredNode.id === n.id;
       const accentColor = c[n.colorKey] || c.accent;
 
-      // Outer glow
-      if (n.id === 'core' || isHover) {
-        const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, n.r * 2.1);
-        grad.addColorStop(0, accentColor + '33');
-        grad.addColorStop(1, 'transparent');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, n.r * 2.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const haloRadius = n.id === 'core' ? n.r * 2.8 : (isHover ? n.r * 2.4 : n.r * 1.7);
+      const grad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, haloRadius);
+      grad.addColorStop(0, accentColor + (n.id === 'core' || isHover ? '36' : '18'));
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, haloRadius, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.fillStyle = c.nodeBg;
       ctx.strokeStyle = isHover ? accentColor : c.nodeBorder;
-      ctx.lineWidth = isHover || n.id === 'core' ? 1.6 : 1;
+      ctx.lineWidth = isHover || n.id === 'core' ? 1.4 : 1;
       ctx.beginPath();
       ctx.arc(p.x, p.y, n.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Inner dot
       ctx.fillStyle = accentColor;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, n.id === 'core' ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, n.id === 'core' ? 5.2 : 3.6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Label pill below node
-      ctx.font = n.id === 'core' ? '600 12.5px Inter, sans-serif' : '500 11.5px Inter, sans-serif';
-      ctx.fillStyle = isHover ? c.text : c.muted;
+      ctx.font = n.id === 'core' ? '600 13px Inter, "Noto Sans SC", sans-serif' : '500 12px Inter, "Noto Sans SC", sans-serif';
+      ctx.fillStyle = isHover || n.id === 'core' ? c.text : c.muted;
       ctx.textAlign = 'center';
-      ctx.fillText(n.label, p.x, p.y + n.r + 16);
+      ctx.fillText(n.label, p.x, p.y + n.r + 20);
     });
 
     if (!reduced) {
-      t += 0.016;
+      t += 0.014;
       requestAnimationFrame(draw);
     }
   };
@@ -277,10 +280,10 @@
     mouse.active = true;
 
     let hit = null;
-    if (w >= 960) {
+    if (w >= 1080) {
       for (const n of nodes) {
         const p = nodePos(n, t);
-        if (Math.hypot(mouse.x - p.x, mouse.y - p.y) <= n.r + 10) {
+        if (Math.hypot(mouse.x - p.x, mouse.y - p.y) <= n.r + 14) {
           hit = n;
           break;
         }

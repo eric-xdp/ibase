@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#08080b" />
-  <title>Ibase — Windows 本机优先的通用 AI 工作台与 Spec v2.4 插件平台</title>
-  <meta name="description" content="将多模型 Agent 工作台、工作区全隔离浏览器、L0-L3 通用 MCP 联邦与 Spec v2.4 沙盒业务插件融于一身。数据留在本机，外置 deployment.json 零泄露部署。" />
+  <meta name="theme-color" content="#090a0f" />
+  <title>Ibase — 本机优先的通用 AI 桌面工作台与开放插件平台</title>
+  <meta name="description" content="把智能对话助手、多账号隔离浏览器与可插拔业务套件融于一身的桌面工作台。数据留在本地，关键操作先审批后执行。" />
   <script>
   (() => {
     let mode = "dark";
@@ -16,7 +16,7 @@
       const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
       document.documentElement.dataset.theme = t;
       const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.content = t === "dark" ? "#08080b" : "#fafafa";
+      if (m) m.content = t === "dark" ? "#090a0f" : "#f8f9fc";
     };
     q.addEventListener("change", () => mode === "system" && apply());
     window.setTheme = (m) => { mode = m; try { localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
@@ -32,18 +32,18 @@
   <a class="brand" href="./index.html">
     <img src="./assets/logo.svg" width="24" height="24" alt="Ibase" />
     <span>Ibase</span>
-    <span class="brand-badge">Spec v2.4</span>
+    <span class="brand-badge">v2.4</span>
   </a>
   <div class="links">
-    <a href="./index.html" aria-current="page">概览</a>
-    <a href="./docs.html">文档中心 Docs</a>
+    <a href="./index.html" aria-current="page">产品概览</a>
+    <a href="./docs.html">开发文档 Docs</a>
     <a href="./docs.html#spec-v24">插件规范</a>
-    <a href="./docs.html#ui-csp">UI 规范</a>
-    <a href="./docs.html#architecture">架构与隔离</a>
+    <a href="./docs.html#ui-csp">UI 接入</a>
+    <a href="./docs.html#architecture">安全与架构</a>
   </div>
   <div class="nav-actions">
     <button class="search-pill" type="button" aria-label="检索文档">
-      <span>检索规范...</span>
+      <span>检索文档...</span>
       <span class="kbd">⌘K</span>
     </button>
     <a class="icon-btn" href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer" aria-label="ibase-community" title="GitHub: eric-xdp/ibase-community">
@@ -68,22 +68,22 @@
       <div class="hero-copy">
         <div class="hero-pill">
           <span class="pulse-dot"></span>
-          <span>Windows-first Local AI Workbench · Spec v2.4</span>
+          <span>Windows 本机优先 · 通用 AI 桌面工作台</span>
         </div>
-        <h1>本机优先的 AI 工作台，<br /><span class="gradient-text">为开放业务插件而生。</span></h1>
+        <h1>一个桌面工作台，<br /><span class="gradient-text">让 AI 真正接手日常业务。</span></h1>
         <p class="hero-lede">
-          把多模型 Agent、工作区全隔离浏览器、L0-L3 通用 MCP 联邦与独立沙盒业务插件融于一体。
-          数据与密钥留在本机清晰边界内，外部写操作先审批、记台账、后执行。
+          把对话助手、多账号隔离浏览器与各行业业务插件融于一身。
+          数据与账号留在本机安全边界内，查询自动跑、修改先审批，个人与团队都能放心托付。
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="./docs.html">阅读开发与接入规范</a>
-          <a class="btn btn-ghost" href="./docs.html#quickstart">5 分钟快速上手</a>
+          <a class="btn btn-ghost" href="#preview">查看工作台体验</a>
         </div>
         <div class="cmd-bar">
           <div class="cmd-tabs" role="tablist">
-            <button class="cmd-tab active" type="button" data-cmd="npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite">初始化工作区</button>
-            <button class="cmd-tab" type="button" data-cmd="Ibase.exe --dev-plugin &quot;D:\work\my-suite&quot;">350ms 热重载</button>
-            <button class="cmd-tab" type="button" data-cmd="npm run dev:profile -- --profile corp-dev --port 5174 --plugin .\my-suite">Profile 双开</button>
+            <button class="cmd-tab active" type="button" data-cmd="npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite">创建插件项目</button>
+            <button class="cmd-tab" type="button" data-cmd="Ibase.exe --dev-plugin &quot;D:\work\my-suite&quot;">客户端实时调试</button>
+            <button class="cmd-tab" type="button" data-cmd="ibase-plugin validate ./my-suite && ibase-plugin pack ./my-suite">校验与打包发布</button>
           </div>
           <div class="cmd-body">
             <code id="hero-cmd-code">npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite</code>
@@ -94,9 +94,12 @@
 
       <div class="hero-hud">
         <div class="hud-status">
-          <div class="hud-label" id="hud-label">HOST KERNEL</div>
-          <div class="hud-title" id="hud-title">Ibase Core</div>
-          <p class="hud-desc" id="hud-desc">悬停右侧脑图节点，实时查看客户端底座与 Spec v2.4 联邦拓扑。</p>
+          <div class="hud-head">
+            <span class="hud-label" id="hud-label">核心中枢</span>
+            <span class="hud-hint">悬停上方节点查看亮点</span>
+          </div>
+          <div class="hud-title" id="hud-title">Ibase 工作台</div>
+          <p class="hud-desc" id="hud-desc">桌面端本地优先 AI 工作台，把对话助手、多账号浏览与业务插件融为一体。</p>
         </div>
       </div>
     </div>
@@ -106,111 +109,201 @@
 <section class="section">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">客户端核心亮点</p>
-      <h2>中立底座与业务解耦，兼顾个人效率与企业级治理。</h2>
-      <p>无需接触客户端源码，仅凭标准契约与发行版二进制即可完成离线单测、真机热重载与私有源静默分发。</p>
+      <p class="eyebrow">为什么选择 Ibase</p>
+      <h2>不只是聊天窗口，而是真正能干活、敢托付的桌面工作台。</h2>
+      <p>面向真实办公与业务操作打磨，兼顾个人开箱即用与企业级权限治理。</p>
     </div>
 
     <div class="bento">
       <article class="bento-card span-2">
-        <div class="bento-icon">L0-L3</div>
-        <h3>L0 → L1 → L2 → L3 通用 MCP 联邦调度</h3>
-        <p>彻底告别 500+ 插件动作平铺导致的上下文爆炸。所有内置与外部原生 MCP（`http` / `stdio`）统一经固定 Meta-Tools 暴露，通过 `ibase_plugin_search` 混合检索召回，按需 `describe / invoke`，重任务交由隔离专家子 Agent 执行。</p>
+        <div class="bento-icon emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4.5m0 0-5.2 5m5.2-5 5.2 5"/></svg>
+        </div>
+        <h3>海量业务能力，AI 自己找对工具</h3>
+        <p>装再多业务插件也不会让对话变卡或变笨。你只需用自然语言说明目标，助手会按需检索并调用最匹配的工具；遇到复杂分析或跨系统协作，还会自动拆给专家分身并行完成，不塞满聊天上下文。</p>
         <div class="tag-row">
-          <span class="tag">500 Actions 上限</span>
-          <span class="tag">contributes.mcpServers[]</span>
-          <span class="tag">federated 懒加载</span>
-          <span class="tag">0 路由小模型开销</span>
+          <span class="tag">按需精准召回</span>
+          <span class="tag">支持数百项业务动作</span>
+          <span class="tag">多任务并行协作</span>
         </div>
       </article>
 
       <article class="bento-card">
-        <div class="bento-icon">BYOK</div>
-        <h3>多模型供应商热插拔</h3>
-        <p>既支持自备 API Key 开箱即用，也支持插件通过 `contributes.modelProviders[]` 动态注入 OpenAI 兼容模型列表、短期凭据与用量余额。</p>
+        <div class="bento-icon violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+        </div>
+        <h3>大模型随心切换，不绑定单一平台</h3>
+        <p>个人可以直接填入自己的 API 密钥开箱即用，团队也能一键接入自有模型网关，随时对比效果、查看用量余额，按场景自由切换最合适的模型。</p>
         <div class="tag-row">
-          <span class="tag">modelProviders[]</span>
-          <span class="tag">available 降级</span>
+          <span class="tag">自带密钥开箱用</span>
+          <span class="tag">企业统一模型源</span>
         </div>
       </article>
 
       <article class="bento-card">
-        <div class="bento-icon">ISO</div>
-        <h3>工作区全隔离内置浏览器</h3>
-        <p>每个工作区与插件账号槽位拥有独立的 Electron Partition、Cookie 与 SQLite 存储，电商/企微多账号并行登录永不串号。</p>
+        <div class="bento-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>
+        </div>
+        <h3>多账号并行办公，彻底告别串号</h3>
+        <p>每个工作区和业务账号都拥有独立的内置浏览器环境与本地数据空间。多店铺、多项目同时在线登录，页面操作与数据抓取互不干扰。</p>
         <div class="tag-row">
-          <span class="tag">独立 userData</span>
-          <span class="tag">dev:profile 双开</span>
+          <span class="tag">工作区物理隔离</span>
+          <span class="tag">多店铺同屏在线</span>
         </div>
       </article>
 
       <article class="bento-card">
-        <div class="bento-icon">350ms</div>
-        <h3>Spec v2.4 沙盒插件与热重载</h3>
-        <p>插件运行在独立 Node 24 子进程与严格 CSP 沙盒页面中。通过 `Ibase.exe --dev-plugin` 原地 350ms 防抖热重载，无需客户端源码。</p>
+        <div class="bento-icon violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h3>查询自动跑，关键操作先审批</h3>
+        <p>查报表、汇总数据无需打扰；一旦涉及改价、提交订单或批量修改等外部写入动作，系统会先弹出清晰的审批卡片，经你确认后执行并全程留痕对账。</p>
         <div class="tag-row">
-          <span class="tag">5 类模板</span>
-          <span class="tag">SWR 缓存协调</span>
+          <span class="tag">高风险操作确认</span>
+          <span class="tag">全流程可追溯</span>
         </div>
       </article>
 
       <article class="bento-card">
-        <div class="bento-icon">LEDGER</div>
-        <h3>全链路 traceId 与四态写台账</h3>
-        <p>每次调用透传唯一 `traceId`，落盘至轻量 SQLite + 插件独立 JSONL 日志；不可逆写动作严格遵守 `not_sent → uncertain → succeeded | rejected`。</p>
+        <div class="bento-icon emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3>业务插件随装随用，更新无需重装</h3>
+        <p>不同岗位按需启用对应业务套件，就像给桌面装 App 一样简单。业务流程迭代时，客户端会自动校验并静默更新插件，老工作不断线。</p>
         <div class="tag-row">
-          <span class="tag">10 类标准错误码</span>
-          <span class="tag">双层遥测</span>
+          <span class="tag">静默热升级</span>
+          <span class="tag">故障独立隔离</span>
         </div>
       </article>
 
       <article class="bento-card span-2">
-        <div class="bento-icon">DEPLOY</div>
-        <h3>外置 deployment.json 与分级私有插件源</h3>
-        <p>客户端主仓保持 100% 中立无业务泄露；打包或启动时挂载 `deployment.json` 即刻切换品牌、OAuth2 PKCE 登录与私有 Feed。业务套件通过 `optional / recommended / required` 三级策略静默升级，无需重打客户端。</p>
+        <div class="bento-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+        </div>
+        <h3>数据留在本机，也能一键变成企业专属客户端</h3>
+        <p>默认本机运行，聊天记录、账号凭据与业务缓存全部落在自己的电脑上，安全可控；企业团队需要统一管理时，只需挂载专属配置，即可一键拥有企业品牌、统一登录与内部插件市场。</p>
         <div class="tag-row">
-          <span class="tag">L0 OAuth2 + PKCE</span>
-          <span class="tag">SHA-256 校验</span>
-          <span class="tag">minSupportedVersion</span>
-          <span class="tag">零泄露门禁</span>
+          <span class="tag">本地隐私优先</span>
+          <span class="tag">企业品牌定制</span>
+          <span class="tag">统一单点登录</span>
+          <span class="tag">私有插件源分发</span>
         </div>
       </article>
 
       <article class="bento-card">
-        <div class="bento-icon">AGENTS</div>
-        <h3>跨 Harness 角色清单</h3>
-        <p>支持顶层 `agents[]` 声明专家角色提示词与推荐技能，统一调度 Claude Code、Codex、OpenCode 与 AGY 等多引擎执行。</p>
+        <div class="bento-icon emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>团队经验沉淀为“专家角色”</h3>
+        <p>把资深同事的排查清单、汇报模板与操作规范打包成专属角色，新人选中即用，整个团队共享同一套高标准工作流。</p>
         <div class="tag-row">
-          <span class="tag">agents[]</span>
-          <span class="tag">ACP JSON-RPC 2.0</span>
+          <span class="tag">场景角色包</span>
+          <span class="tag">团队知识复用</span>
         </div>
       </article>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="preview">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">桌面工作台实机界面</p>
-      <h2>双主题桌面体验，会话与业务插件协同工作。</h2>
-      <p>支持暗色/浅色主题自动同步，右上角可随时切换主题查看实机渲染效果。</p>
+      <p class="eyebrow">全新工作台体验</p>
+      <h2>对话、审批与业务界面同屏协同，所见即所得。</h2>
+      <p>点击下方场景标签，体验新版 Ibase 客户端如何在不同工作流中高效协作。</p>
     </div>
 
     <div class="showcase">
       <div class="showcase-bar">
+        <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="showcase-tabs">
-          <button class="shot-tab active" type="button" data-dark="./assets/shots/home-dark.png" data-light="./assets/shots/home-light.png" data-cap="桌面工作台主界面：左侧管理工作区与插件入口，中央专注会话输入与常用能力卡片。">工作台首页</button>
-          <button class="shot-tab" type="button" data-dark="./assets/shots/plugins-ecosystem-dark.png" data-light="./assets/shots/plugins-ecosystem-light.png" data-cap="插件生态中心：统一管理已安装业务套件、私有源分级更新策略与 MCP 服务状态。">插件生态</button>
-          <button class="shot-tab" type="button" data-dark="./assets/shots/plugin-workbench-dark.png" data-light="./assets/shots/plugin-workbench-light.png" data-cap="独立插件工作台：严格 CSP 沙盒承载 React 业务页面，直接调用宿主 SWR 与 Service 能力。">插件工作台</button>
-          <button class="shot-tab" type="button" data-dark="./assets/shots/conversation-dock-dark.png" data-light="./assets/shots/conversation-dock-light.png" data-cap="对话停靠与审批流：Agent 触发写动作前自动弹出结构化审批卡片，结果带 traceId 可回溯。">对话停靠</button>
+          <button class="shot-tab active" type="button" data-panel="wb-chat" data-cap="智能对话与写审批：日常查询全自动完成，涉及外部写入前自动弹出确认卡并留痕记录。">AI 协作与审批</button>
+          <button class="shot-tab" type="button" data-panel="wb-biz" data-cap="多账号业务工作台：按店铺/项目隔离登录态与本地缓存，一边看看板一边唤起 AI 诊断。">多账号业务台</button>
+          <button class="shot-tab" type="button" data-panel="wb-hub" data-cap="模型与插件生态中心：统一管理自有密钥、企业模型源、业务套件与外部工具接入状态。">模型与插件中心</button>
         </div>
       </div>
-      <div class="showcase-stage">
-        <img id="shot-dark" class="for-dark" src="./assets/shots/home-dark.png" width="1280" height="800" alt="Ibase 桌面工作台深色界面" />
-        <img id="shot-light" class="for-light" src="./assets/shots/home-light.png" width="1280" height="800" alt="Ibase 桌面工作台浅色界面" />
+
+      <div class="wb-frame">
+        <aside class="wb-rail" aria-hidden="true">
+          <div>
+            <div class="wb-rail-label">工作区</div>
+            <div class="wb-item active"><span>日常运营中心</span><span class="wb-dot"></span></div>
+            <div class="wb-item"><span>华东品牌旗舰店</span><span class="wb-dot blue"></span></div>
+            <div class="wb-item"><span>财务与供应链</span><span class="wb-dot violet"></span></div>
+          </div>
+          <div>
+            <div class="wb-rail-label">已启用插件</div>
+            <div class="wb-item"><span>智能数据分析</span><span>v2.4</span></div>
+            <div class="wb-item"><span>多店铺协同台</span><span>在线</span></div>
+            <div class="wb-item"><span>团队知识助手</span><span>就绪</span></div>
+          </div>
+        </aside>
+
+        <div class="wb-stage">
+          <div class="wb-panel active" id="wb-chat">
+            <div class="wb-msg-user">帮我核对本周库存预警商品，把低于安全线的 3 个 SKU 生成补货建议，并帮我草拟采购单。</div>
+            <div class="wb-msg-ai">
+              <div class="wb-step-pill">✓ 已自动检索并调用「库存巡检」与「采购建议」 · 耗时 1.4s</div>
+              <div class="wb-approval">
+                <div class="wb-approval-head">
+                  <span>等待确认：创建采购草稿单（共 3 项 SKU）</span>
+                  <span class="wb-badge">先审后行</span>
+                </div>
+                <p>预计采购总量 1,280 件，涉及金额 ¥46,800。确认后将写入系统并生成可追溯的操作回执，取消则仅保留本地分析报告。</p>
+                <div class="wb-approval-actions">
+                  <span class="wb-btn-ok">确认执行</span>
+                  <span class="wb-btn-cancel">暂不提交</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-panel" id="wb-biz">
+            <div class="wb-kpi-grid">
+              <div class="wb-kpi"><span>在线隔离工作区</span><strong>3 个并行</strong></div>
+              <div class="wb-kpi"><span>今日自动巡检任务</span><strong>18 / 18</strong></div>
+              <div class="wb-kpi"><span>待人工审批事项</span><strong>2 条</strong></div>
+            </div>
+            <div class="wb-list">
+              <div class="wb-row">
+                <div><strong>旗舰店 A · 独立浏览器会话</strong><small>登录态独立隔离 · 异常订单监控运行中</small></div>
+                <span class="wb-badge">已连接</span>
+              </div>
+              <div class="wb-row">
+                <div><strong>旗舰店 B · 独立浏览器会话</strong><small>本地缓存隔离 · 定时日报将在 18:00 自动汇总</small></div>
+                <span class="wb-badge blue">隔离在线</span>
+              </div>
+              <div class="wb-row">
+                <div><strong>企业 ERP 协同插件</strong><small>最近同步 2 分钟前 · 全链路日志可查</small></div>
+                <span class="wb-badge violet">运行正常</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-panel" id="wb-hub">
+            <div class="wb-list">
+              <div class="wb-row">
+                <div><strong>企业统一模型服务</strong><small>多模型自动路由 · 本月配额健康，可一键切换备选模型</small></div>
+                <span class="wb-badge">主用模型</span>
+              </div>
+              <div class="wb-row">
+                <div><strong>自有 API 密钥（BYOK）</strong><small>密钥加密保存在本机，按需在指定工作区启用</small></div>
+                <span class="wb-badge blue">本机加密</span>
+              </div>
+              <div class="wb-row">
+                <div><strong>外部工具服务（MCP 联邦）</strong><small>按需检索调用，不占用聊天上下文额度</small></div>
+                <span class="wb-badge violet">已接入 4 项</span>
+              </div>
+              <div class="wb-row">
+                <div><strong>私有插件源自动校验</strong><small>发现新版本业务插件时自动校验签名并平滑更新</small></div>
+                <span class="wb-badge">已是最新</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="showcase-cap" id="shot-cap">桌面工作台主界面：左侧管理工作区与插件入口，中央专注会话输入与常用能力卡片。</div>
+
+      <div class="showcase-cap" id="shot-cap">智能对话与写审批：日常查询全自动完成，涉及外部写入前自动弹出确认卡并留痕记录。</div>
     </div>
   </div>
 </section>
@@ -218,45 +311,49 @@
 <section class="section">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">5 类官方插件形态</p>
-      <h2>一条 CLI 命令生成合规骨架。</h2>
-      <p>使用 `ibase-plugin create --template &lt;type&gt;` 即可生成通过宿主与 Python 校验器双重门禁的工程目录。</p>
+      <p class="eyebrow">开放扩展生态</p>
+      <h2>既能快速上手使用，也为开发者提供完整的接入规范。</h2>
+      <p>不论是搭建完整的业务工作台、接入外部工具，还是沉淀团队角色经验，都有标准模板一键起步。</p>
     </div>
 
     <div class="tpl-grid">
       <div class="tpl-card">
-        <code>action-suite</code>
-        <h4>全功能业务套件</h4>
-        <p>模块化 `dist/service/`、500 动作上限、SQLite Schema 与四态写台账。</p>
+        <code>业务套件</code>
+        <h4>完整业务工作台</h4>
+        <p>自带独立页面、本地数据存储与审批流，适合深度业务场景。</p>
       </div>
       <div class="tpl-card">
-        <code>pure-mcp</code>
-        <h4>纯外部 MCP 接入</h4>
-        <p>零动作声明 `contributes.mcpServers[]`，支持 `http` / `stdio` 与联邦检索。</p>
+        <code>外部工具</code>
+        <h4>第三方能力接入</h4>
+        <p>快速把已有系统或 MCP 工具接入工作台，按需智能调用。</p>
       </div>
       <div class="tpl-card">
-        <code>model-provider</code>
-        <h4>模型供应商扩展</h4>
-        <p>接入 OpenAI 兼容模型列表、短期凭据刷新与用量余额统计。</p>
+        <code>模型扩展</code>
+        <h4>自定义模型接入</h4>
+        <p>无缝对接企业私有模型网关，统一管理模型列表与用量。</p>
       </div>
       <div class="tpl-card">
-        <code>daemon-remote</code>
-        <h4>常驻远程网关</h4>
-        <p>`daemon` 生命周期、`service.remote` 事件与断线指数退避重连。</p>
+        <code>远程协同</code>
+        <h4>后台常驻连接</h4>
+        <p>支持消息推送、定时巡检与远程指令响应，断线自动恢复。</p>
       </div>
       <div class="tpl-card">
-        <code>agent-profile</code>
-        <h4>专家角色技能包</h4>
-        <p>纯声明式 `agents[]` + `prompts/*.md` + `skills/*/SKILL.md`，零代码接入。</p>
+        <code>角色技能包</code>
+        <h4>零代码经验沉淀</h4>
+        <p>纯文档声明团队专家角色与标准流程，开箱即可复用。</p>
       </div>
+    </div>
+
+    <div style="margin-top: 38px;">
+      <a class="btn btn-primary" href="./docs.html">进入开发者文档中心 (Spec v2.4)</a>
     </div>
   </div>
 </section>
 
 <footer><div class="wrap foot-row">
-  <span>Ibase Platform · Spec v2.4 · Windows-first Local AI Workbench</span>
+  <span>Ibase Platform · 本机优先的通用 AI 桌面工作台</span>
   <div class="foot-links">
-    <a href="./docs.html">文档中心 Docs</a>
+    <a href="./docs.html">开发文档 Docs</a>
     <a href="./docs.html#spec-v24">插件开发规范</a>
     <a href="./docs.html#ui-csp">UI 接入规范</a>
     <a href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer">eric-xdp/ibase-community</a>

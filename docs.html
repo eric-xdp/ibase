@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#08080b" />
+  <meta name="theme-color" content="#090a0f" />
   <title>Docs — Ibase 插件开发与接入规范 (Spec v2.4)</title>
   <meta name="description" content="Ibase Spec v2.4 完整开发手册：快速开始、客户端架构、5 类插件形态、MCP 联邦接入、@ibase/plugin-sdk/swr 边界、UI 严格 CSP 规范与私有源发布。" />
   <script>
@@ -16,7 +16,7 @@
       const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
       document.documentElement.dataset.theme = t;
       const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.content = t === "dark" ? "#08080b" : "#fafafa";
+      if (m) m.content = t === "dark" ? "#090a0f" : "#f8f9fc";
     };
     q.addEventListener("change", () => mode === "system" && apply());
     window.setTheme = (m) => { mode = m; try { localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };

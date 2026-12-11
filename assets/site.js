@@ -53,16 +53,15 @@
     } catch {}
   });
 
-  // Showcase Screenshot Tabs
-  const shotLight = document.getElementById('shot-light');
-  const shotDark = document.getElementById('shot-dark');
+  // Interactive Workbench Preview Tabs
   const shotCap = document.getElementById('shot-cap');
+  const wbPanels = document.querySelectorAll('.wb-panel');
   document.querySelectorAll('.shot-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.shot-tab').forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
-      if (shotLight && tab.dataset.light) shotLight.src = tab.dataset.light;
-      if (shotDark && tab.dataset.dark) shotDark.src = tab.dataset.dark;
+      const targetId = tab.dataset.panel;
+      wbPanels.forEach((p) => p.classList.toggle('active', p.id === targetId));
       if (shotCap && tab.dataset.cap) shotCap.textContent = tab.dataset.cap;
     });
   });
