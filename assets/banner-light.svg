@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" fill="none" role="img" aria-label="Ibase · 让每一家企业，都拥有一套会自己运转的业务系统">
+  <defs>
+    <clipPath id="frame-clip-l">
+      <rect x="0" y="0" width="1280" height="360" rx="20" />
+    </clipPath>
+
+    <!-- Clean Cool-White Base Background -->
+    <radialGradient id="bg-light" cx="50%" cy="28%" r="82%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="56%" stop-color="#f7f8fc" />
+      <stop offset="100%" stop-color="#eef0fa" />
+    </radialGradient>
+
+    <!-- Soft Electric Indigo Diagonal Light Beams -->
+    <linearGradient id="beam-wide-l" x1="8%" y1="-8%" x2="64%" y2="105%">
+      <stop offset="0%" stop-color="#4c48ff" stop-opacity="0.22" />
+      <stop offset="40%" stop-color="#6e6bff" stop-opacity="0.11" />
+      <stop offset="76%" stop-color="#8b88ff" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#f7f8fc" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="beam-sharp-l" x1="12%" y1="-5%" x2="54%" y2="95%">
+      <stop offset="0%" stop-color="#4c48ff" stop-opacity="0.2" />
+      <stop offset="32%" stop-color="#7c78ff" stop-opacity="0.09" />
+      <stop offset="74%" stop-color="#4c48ff" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#f7f8fc" stop-opacity="0" />
+    </linearGradient>
+
+    <radialGradient id="glow-tl-l" cx="14%" cy="6%" r="52%">
+      <stop offset="0%" stop-color="#4c48ff" stop-opacity="0.2" />
+      <stop offset="48%" stop-color="#6e6bff" stop-opacity="0.07" />
+      <stop offset="100%" stop-color="#4c48ff" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="glow-br-l" cx="86%" cy="94%" r="48%">
+      <stop offset="0%" stop-color="#4c48ff" stop-opacity="0.12" />
+      <stop offset="55%" stop-color="#6e6bff" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#f7f8fc" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="logo-halo-l" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4c48ff" stop-opacity="0.26" />
+      <stop offset="60%" stop-color="#4c48ff" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#4c48ff" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="logo-sq-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222533" />
+      <stop offset="100%" stop-color="#11131d" />
+    </linearGradient>
+
+    <linearGradient id="accent-text-l" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4c48ff" />
+      <stop offset="55%" stop-color="#5d58ff" />
+      <stop offset="100%" stop-color="#3f3be6" />
+    </linearGradient>
+
+    <linearGradient id="border-rim-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c48ff" stop-opacity="0.32" />
+      <stop offset="45%" stop-color="#3a4094" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#4c48ff" stop-opacity="0.24" />
+    </linearGradient>
+
+    <linearGradient id="horizon-line-l" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4c48ff" stop-opacity="0" />
+      <stop offset="50%" stop-color="#4c48ff" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#4c48ff" stop-opacity="0" />
+    </linearGradient>
+
+    <filter id="blur-beam-l" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="28" />
+    </filter>
+    <filter id="blur-soft-l" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="12" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#frame-clip-l)">
+    <!-- Clean Cool-White Fill -->
+    <rect x="0" y="0" width="1280" height="360" fill="url(#bg-light)" />
+
+    <!-- Ambient Volumetric Light Glows -->
+    <rect x="0" y="0" width="1280" height="360" fill="url(#glow-tl-l)" />
+    <rect x="0" y="0" width="1280" height="360" fill="url(#glow-br-l)" />
+
+    <!-- Diagonal Volumetric Indigo Light Beams -->
+    <polygon points="-80,-40 310,-40 820,390 420,390" fill="url(#beam-wide-l)" filter="url(#blur-beam-l)" />
+    <polygon points="40,-40 190,-40 610,390 490,390" fill="url(#beam-sharp-l)" filter="url(#blur-soft-l)" />
+
+    <!-- Architectural Orbital Arcs & Precision Guides -->
+    <g stroke="#3a4094" stroke-opacity="0.09" stroke-width="1">
+      <circle cx="640" cy="490" r="390" />
+      <circle cx="640" cy="490" r="485" stroke-dasharray="4 8" />
+      <circle cx="148" cy="180" r="220" stroke-opacity="0.07" />
+      <circle cx="1132" cy="180" r="220" stroke-opacity="0.07" />
+      <line x1="96" y1="36" x2="1184" y2="36" stroke-opacity="0.06" />
+      <line x1="96" y1="324" x2="1184" y2="324" stroke-opacity="0.06" />
+    </g>
+
+    <!-- Subtle Top & Bottom Horizon Accent -->
+    <rect x="260" y="0" width="760" height="1.5" fill="url(#horizon-line-l)" />
+    <rect x="340" y="358.5" width="600" height="1.5" fill="url(#horizon-line-l)" />
+
+    <!-- Subtle Indigo Prism Speckles -->
+    <g>
+      <circle cx="118" cy="64" r="1.5" fill="#4c48ff" fill-opacity="0.42" />
+      <circle cx="174" cy="118" r="1.0" fill="#6e6bff" fill-opacity="0.32" />
+      <circle cx="242" cy="52" r="1.2" fill="#4c48ff" fill-opacity="0.34" />
+      <circle cx="298" cy="96" r="1.6" fill="#4c48ff" fill-opacity="0.4" />
+      <circle cx="88" cy="212" r="1.1" fill="#6e6bff" fill-opacity="0.26" />
+      <circle cx="162" cy="268" r="1.3" fill="#4c48ff" fill-opacity="0.3" />
+      <circle cx="230" cy="306" r="1.0" fill="#6e6bff" fill-opacity="0.28" />
+      <circle cx="430" cy="78" r="1.2" fill="#4c48ff" fill-opacity="0.3" />
+      <circle cx="864" cy="82" r="1.0" fill="#6e6bff" fill-opacity="0.28" />
+      <circle cx="942" cy="54" r="1.5" fill="#4c48ff" fill-opacity="0.36" />
+      <circle cx="1018" cy="108" r="1.2" fill="#6e6bff" fill-opacity="0.32" />
+      <circle cx="1114" cy="68" r="1.4" fill="#4c48ff" fill-opacity="0.36" />
+      <circle cx="1152" cy="242" r="1.5" fill="#4c48ff" fill-opacity="0.34" />
+      <circle cx="1064" cy="294" r="1.2" fill="#6e6bff" fill-opacity="0.3" />
+      <circle cx="322" cy="288" r="1.0" fill="#4c48ff" fill-opacity="0.26" />
+      <circle cx="888" cy="312" r="1.0" fill="#6e6bff" fill-opacity="0.24" />
+    </g>
+
+    <!-- Top Brand Lockup -->
+    <g transform="translate(574, 56)">
+      <circle cx="22" cy="22" r="32" fill="url(#logo-halo-l)" />
+      <g transform="scale(1.8333)">
+        <rect x="1" y="1" width="22" height="22" rx="6.25" fill="url(#logo-sq-l)" stroke="#4c48ff" stroke-opacity="0.26" stroke-width="0.75" />
+        <rect x="7.2" y="6.2" width="9.6" height="2.1" rx="1.05" fill="#ffffff" />
+        <rect x="10.85" y="8.1" width="2.3" height="7.8" rx="0.25" fill="#ffffff" />
+        <rect x="7.2" y="15.7" width="9.6" height="2.1" rx="1.05" fill="#ffffff" />
+        <circle cx="16.4" cy="12" r="1.35" fill="#6e6bff" />
+      </g>
+      <text x="58" y="31" fill="#090a12" font-family="Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans SC, -apple-system, sans-serif" font-size="28" font-weight="700" letter-spacing="-0.6">Ibase</text>
+    </g>
+
+    <!-- Main Hero Tagline -->
+    <text x="640" y="178" text-anchor="middle" fill="#090a12" font-family="Microsoft YaHei UI, PingFang SC, Noto Sans SC, Segoe UI, -apple-system, sans-serif" font-size="40" font-weight="700" letter-spacing="0.5">
+      <tspan>让每一家企业，都拥有一套</tspan><tspan fill="url(#accent-text-l)">会自己运转</tspan><tspan>的业务系统</tspan>
+    </text>
+
+    <!-- Clean Supporting Subtitle -->
+    <text x="640" y="226" text-anchor="middle" fill="#464d6b" font-family="Microsoft YaHei UI, PingFang SC, Noto Sans SC, Segoe UI, -apple-system, sans-serif" font-size="16.5" font-weight="500" letter-spacing="0.6">
+      连接既有 OA、ERP 与业务后台 · 先看数办事，再沉淀规矩，最后稳健自治
+    </text>
+
+    <!-- Bottom Sculpted Frosted Glass Pill -->
+    <g transform="translate(414, 266)">
+      <rect x="0" y="0" width="452" height="40" rx="20" fill="#ffffff" fill-opacity="0.88" stroke="#4c48ff" stroke-opacity="0.28" stroke-width="1" />
+      <circle cx="24" cy="20" r="4" fill="#4c48ff" />
+      <circle cx="24" cy="20" r="8" fill="#4c48ff" fill-opacity="0.16" />
+      <text x="236" y="25" text-anchor="middle" fill="#232845" font-family="Cascadia Code, JetBrains Mono, Segoe UI, Consolas, monospace" font-size="13.5" font-weight="600" letter-spacing="0.4">Desktop AI Business System · v0.3.0 · Spec v3.2</text>
+    </g>
+  </g>
+
+  <!-- Outer Crisp Frame Border -->
+  <rect x="0.75" y="0.75" width="1278.5" height="358.5" rx="19.25" stroke="url(#border-rim-l)" stroke-width="1.5" />
+</svg>
