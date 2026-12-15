@@ -4,19 +4,24 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#090a0f" />
-  <title>Docs — Ibase 插件开发与接入规范 (Spec v2.4)</title>
-  <meta name="description" content="Ibase Spec v2.4 完整开发手册：快速开始、客户端架构、5 类插件形态、MCP 联邦接入、@ibase/plugin-sdk/swr 边界、UI 严格 CSP 规范与私有源发布。" />
+  <meta name="theme-color" content="#020308" />
+  <title>Docs · Ibase 插件开发与接入规范 (Spec v3.2)</title>
+  <meta name="description" content="Ibase Spec v3.2（@ibase/plugin-sdk@3.2.3，兼容 v2.2–v3.1）完整开发手册：5 类插件形态、20 元工具 Meta-MCP 总线、数据集 3 字段缓存与二次聚合、规则中心 v3.2 与 SOP 内核、人话审批 approvalFields/previewDiff、ibase-card 业务卡片、Creator Mode、统一消息中心与 UI 严格 CSP。" />
   <script>
   (() => {
+    document.documentElement.classList.add("js");
     let mode = "dark";
     try { mode = localStorage.getItem("ibase-docs-theme") || "dark"; } catch {}
+    try {
+      const qp = new URLSearchParams(location.search).get("theme");
+      if (qp === "light" || qp === "dark" || qp === "system") { mode = qp; }
+    } catch {}
     const q = matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
       const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
       document.documentElement.dataset.theme = t;
       const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.content = t === "dark" ? "#090a0f" : "#f8f9fc";
+      if (m) m.content = t === "dark" ? "#020308" : "#f7f8fc";
     };
     q.addEventListener("change", () => mode === "system" && apply());
     window.setTheme = (m) => { mode = m; try { localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
@@ -24,6 +29,9 @@
     apply();
   })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="./assets/site.css" />
 </head>
 <body class="page-docs">
@@ -32,17 +40,28 @@
   <a class="brand" href="./index.html">
     <img src="./assets/logo.svg" width="24" height="24" alt="Ibase" />
     <span>Ibase</span>
-    <span class="brand-badge">v2.4</span>
+    <span class="brand-badge">v3.2</span>
   </a>
   <div class="links">
-    <a href="./index.html">产品概览</a>
-    <a href="./index.html#preview">应用实景</a>
-    <a href="./index.html#interaction">交互与差异</a>
+    <a href="./index.html#journey">愿景</a>
+    <a href="./index.html#bento">能力</a>
+    <a href="./index.html#preview">实景</a>
+    <a href="./index.html#download-guide">下载</a>
     <a href="./docs.html" aria-current="page">开发文档 Docs</a>
   </div>
   <div class="nav-actions">
+    <div class="dl-split dl-split--nav" data-dl>
+      <a class="dl-main" href="./index.html#download-guide" aria-label="下载客户端（查看下载指南）">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M2.75 13.25h10.5"/></svg>
+        <span class="dl-main-text"><strong>下载</strong></span>
+      </a>
+      <button class="dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="选择下载平台">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+      </button>
+      <div class="dl-menu" id="dl-menu-nav" role="menu" aria-label="选择下载平台" hidden></div>
+    </div>
     <button class="search-pill" type="button" aria-label="检索文档">
-      <span>检索规范...</span>
+      <span>检索 Spec v3.2...</span>
       <span class="kbd">⌘K</span>
     </button>
     <a class="icon-btn" href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer" aria-label="ibase-community" title="GitHub: eric-xdp/ibase-community">
@@ -50,7 +69,7 @@
     </a>
     <button class="icon-btn theme" type="button" aria-label="切换主题">
       <svg class="i-system" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11.25V14"/></svg>
-      <svg class="i-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>
+      <svg class="i-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l-1-1"/></svg>
       <svg class="i-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z"/></svg>
     </button>
     <button class="icon-btn menu" type="button" aria-label="导航菜单" aria-expanded="false">
@@ -65,95 +84,148 @@
     <div class="docs-group">
       <p class="docs-group-title">入门与架构</p>
       <nav class="docs-nav">
-        <a href="#quickstart" class="active">快速开始与热重载</a>
-        <a href="#architecture">客户端架构与隔离存储</a>
-        <a href="#templates">5 类插件形态脚手架</a>
+        <a href="#quickstart" class="active">1. 快速开始与热重载</a>
+        <a href="#architecture">2. 架构、边界与北极星</a>
+        <a href="#templates">3. 5 类形态与工程规范</a>
       </nav>
     </div>
     <div class="docs-group">
-      <p class="docs-group-title">Spec v2.4 核心契约</p>
+      <p class="docs-group-title">Spec v3.2 总线与内核</p>
       <nav class="docs-nav">
-        <a href="#spec-v24">Manifest 与 500 动作</a>
-        <a href="#mcp-federation">外部 MCP 联邦接入</a>
-        <a href="#model-providers">模型供应商与角色清单</a>
+        <a href="#spec-v32">4. 清单与 20 元工具总线</a>
+        <a href="#dataset-cache">5. 数据集缓存与二次聚合</a>
+        <a href="#rule-center-sop">6. 规则中心与 SOP 内核</a>
       </nav>
     </div>
     <div class="docs-group">
-      <p class="docs-group-title">SDK 与运行期护栏</p>
+      <p class="docs-group-title">写安全与富交互</p>
       <nav class="docs-nav">
-        <a href="#sdk-swr">@ibase/plugin-sdk 与 SWR 边界</a>
-        <a href="#errors-ledger">10 类错误码与四态台账</a>
-        <a href="#ui-csp">UI 接入与严格 CSP 规范</a>
-        <a href="#cli-feed">CLI 门禁与私有源发布</a>
+        <a href="#write-approval">7. 写安全、人话审批与台账</a>
+        <a href="#cards-creator">8. 业务卡片与创作模式</a>
+      </nav>
+    </div>
+    <div class="docs-group">
+      <p class="docs-group-title">消息、UI 与发布</p>
+      <nav class="docs-nav">
+        <a href="#ui-csp">9. 消息中心、UI CSP 与调度</a>
+        <a href="#cli-feed">10. CLI 门禁与私有源发布</a>
       </nav>
     </div>
   </aside>
 
   <main class="docs-article">
-    <p class="eyebrow">Ibase Documentation · Spec v2.4</p>
+    <p class="docs-kicker">Ibase Documentation · Spec v3.2 · @ibase/plugin-sdk@3.2.3（兼容 v2.2–v3.1）</p>
     <h1>插件开发与接入规范</h1>
-    <p>本文档覆盖 Ibase 桌面工作台的架构边界、Spec v2.4 插件清单契约、L0-L3 通用 MCP 联邦接入、<code>@ibase/plugin-sdk</code> 开发工具包以及私有插件源发布门禁。外部团队无需接触客户端源码，仅凭 Node 24 与发行版客户端即可完成全流程研发。</p>
+    <p>本文档是 <strong>Ibase Spec v3.2</strong>（向下 100% 兼容 Spec v2.2–v3.1）的完整研发手册，配套零依赖官方工具包 <code>@ibase/plugin-sdk@3.2.3</code>。覆盖四阶段渐进自治基座边界、5 类插件形态、20 个固定 Meta-MCP 通用元工具总线、数据集 3 字段缓存与零 Token 二次聚合、规则中心 v3.2 与自动化方案（SOP）内核、SDK 3.2.3 人话写审批（<code>approvalFields</code> / <code>previewDiff</code>）、<code>ibase-card</code> 富交互卡片、Creator Mode、统一消息中心、UI 严格 CSP 以及私有插件源发布门禁。</p>
 
     <div class="callout info">
-      <strong>核心设计原则（对标 Magpie / VS Code / Obsidian）</strong>：零客户端源码依赖、不维护“假宿主模拟器”。发行版 <code>Ibase.exe</code> 本身就是唯一真运行时，通过 <code>--dev-plugin</code> 原地 350ms 防抖热重载联调。
+      <strong>零源码依赖原则</strong>：外部团队与个人开发者无需拉取客户端源码，也无需维护“假宿主模拟器”。只需安装 <strong>Node.js &gt;= 24.0.0</strong> 与发行版 <code>Ibase.exe</code>，即可完成离线契约单测与 <strong>350ms</strong> 防抖原地热重载联调。
     </div>
 
+    <!-- ==================================================================== -->
     <h2 id="quickstart">1. 快速开始与热重载</h2>
-    <h3>阶段一：纯 Node 24 离线开发与单测</h3>
-    <p>团队或个人开发者只需安装 Node.js &gt;= 24.0.0（原生内置 <code>node:sqlite</code> 与 <code>node --test</code>）：</p>
-    <div class="code"><pre><code># 1. 一键初始化完整插件工作区（含 dev 脚本、feed 策略模板与首个示例插件）
-ibase-plugin init-workspace ./my-plugin-workspace --name "我的插件工作区" --first-plugin my-biz-suite --first-name "我的业务套件"
+    <h3>阶段一：纯 Node 24 离线开发与契约单测</h3>
+    <p>Node.js &gt;= 24.0.0 原生内置 <code>node:sqlite</code> 与 <code>node:test</code>，配合 <code>@ibase/plugin-sdk@3.2.3</code> CLI 可零依赖初始化工作区并跑通离线校验：</p>
+    <div class="code"><pre><code># 1. 全局或工作区安装最新官方 SDK（Spec v3.2，兼容 v2.2–v3.1）
+npm i -D @ibase/plugin-sdk@3.2.3
 
-# 2. 按形态生成合规插件骨架（默认 action-suite）
-ibase-plugin create --template action-suite --id my-biz-suite --name "我的业务套件" --domain general --out ./my-biz-suite
+# 2. 一键初始化完整插件工作区（含 dev/build 脚手架、feed-policies.json 与首个示例插件）
+npx ibase-plugin init-workspace ./my-plugin-workspace \
+  --name "我的插件工作区" --first-plugin my-biz-suite --first-name "我的业务套件"
 
-# 3. 离线运行单元测试与契约校验（100% 脱离客户端源码）
+# 3. 按形态生成合规插件骨架（action-suite 可附加 --with-rule-center 生成 L2 规则中心骨架）
+npx ibase-plugin create --template action-suite --with-rule-center \
+  --id my-biz-suite --name "我的业务套件" --domain general --out ./plugins/my-biz-suite
+
+# 4. 离线运行单元测试与静态/一致性门禁校验（100% 脱离客户端源码）
 node --test ./tests/*.test.mjs
-ibase-plugin validate ./my-biz-suite</code></pre></div>
+npx ibase-plugin validate ./plugins/my-biz-suite</code></pre></div>
 
-    <h3>阶段二：安装版客户端 350ms 热重载联调</h3>
+    <h3>阶段二：发行版客户端 350ms 防抖热重载联调</h3>
+    <p>本地联调建议通过 <code>IBASE_USER_DATA</code> 指定隔离数据目录，避免污染本机日常使用的客户端数据：</p>
     <div class="code"><pre><code># 方式 A：通过 CLI 拉起已安装的 Ibase 客户端并挂载本地插件目录
-ibase-plugin dev ./my-biz-suite
+npx ibase-plugin dev ./plugins/my-biz-suite
 
-# 方式 B：直接向已安装的 Ibase.exe 传参（支持同时挂载多个本地目录）
-Ibase.exe --dev-plugin "D:\work\my-biz-suite"
+# 方式 B：直接向已安装的 Ibase.exe 传参（支持重复传参同时挂载多个目录）
+$env:IBASE_USER_DATA = "$PWD\.dev-data"
+Ibase.exe --dev-plugin "$PWD\plugins\my-biz-suite"
 
-# 方式 C：源码开发态多 Profile 物理隔离双开（personal 5173 vs corp-dev 5174）
-npm run dev:profile -- --profile corp-dev --port 5174 --deployment ..\my-corp-plugins\dist-config\deployment.dev.json --plugin ..\my-corp-plugins\plugins\my-suite</code></pre></div>
-    <p>开启开发者模式后，修改服务代码或 React 构建产物（<code>vite build --watch</code> 输出到 <code>dist/</code>），客户端会在 <strong>350ms</strong> 内自动平滑重载服务进程与 UI 页面代次，可在 <strong>系统设置 → 通用 → 诊断与日志</strong> 中按插件过滤查看 <code>traceId</code> 结构化日志。</p>
+# 方式 C：源码开发态多 Profile 物理隔离双开（避免端口与数据串台）
+npm run dev:profile -- --profile dev-preview --port 5174 --plugin ..\my-workspace\plugins\my-biz-suite</code></pre></div>
+    <p>修改模块化服务端代码或前端 React/Vite 构建产物（watch 输出到 <code>dist/</code>）后，宿主会在 <strong>350ms</strong> 防抖窗口内平滑重载服务子进程与 UI 页面代次；可在客户端 <strong>系统设置 → 通用 → 运行诊断</strong> 中按插件与 <code>traceId</code> 检索脱敏日志。</p>
 
-    <h2 id="architecture">2. 客户端架构与隔离存储</h2>
-    <ul>
-      <li><strong>中立主仓 + 外置 <code>deployment.json</code></strong>：主仓保持 100% 中立（BYOK 模式开箱即用）。注入 <code>deployment.json</code> 后自动切换为品牌定制客户端（L0 OAuth2 + PKCE 登录网关、Bootstrap 租户配置、自动更新源与私有插件 Feed）。</li>
-      <li><strong>四层物理隔离</strong>：每个工作区与插件连接槽拥有独立的 Electron Browser Partition、<code>plugin.sqlite</code> 数据库及 <code>&lt;userData&gt;/log/plugins/&lt;pluginId&gt;/service-YYYY-MM-DD.jsonl</code> 日志文件。</li>
-      <li><strong>L0 → L1 → L2 → L3 通用 MCP 调度</strong>：禁止将插件动作平铺注入模型上下文。所有内置工具与外部 MCP 统一走固定 Meta-Tools（<code>ibase_plugin_search</code> → <code>describe</code> → <code>invoke</code>），必要时派发独立专家子 Agent（L3）隔离执行。</li>
-      <li><strong>业务自持凭据边界</strong>：自 Spec v2.3 起已彻底移除 <code>service.platformAccess</code> 与 <code>ctx.platform.*</code>。企业登录、店铺凭据与第三方 API 请求全归插件进程自行维护，基座不再充当业务凭据保险箱。</li>
-    </ul>
-
-    <h2 id="templates">3. 5 类插件形态脚手架</h2>
+    <!-- ==================================================================== -->
+    <h2 id="architecture">2. 客户端架构、隔离边界与北极星</h2>
+    <h3>2.1 北极星目标：四阶段渐进自治业务基座</h3>
+    <p>Ibase 100% 保持行业中立，不自研会被模型能力吞噬的厚中间件，而是围绕企业真实落地路径提供薄执行壳与可验证护栏：</p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>模板 (<code>--template</code>)</th><th>需要 Service</th><th>需要 UI</th><th>适用场景与生成重点</th></tr></thead>
+      <thead><tr><th>阶段</th><th>核心价值</th><th>基座与插件协作形态</th></tr></thead>
       <tbody>
-        <tr><td><code>action-suite</code></td><td>是（on-demand）</td><td>推荐</td><td>模块化 <code>dist/service/</code>、最多 500 动作、SQLite Schema 与四态写台账</td></tr>
-        <tr><td><code>pure-mcp</code></td><td>仅动态凭据时</td><td>否</td><td>零动作纯外部 MCP 接入（<code>contributes.mcpServers[]</code>），默认 <code>federated</code></td></tr>
-        <tr><td><code>model-provider</code></td><td>是（on-demand）</td><td>可选</td><td>接入 OpenAI 兼容模型列表、短期凭据刷新（<code>expiresAt</code>）与用量余额</td></tr>
-        <tr><td><code>daemon-remote</code></td><td>是（daemon）</td><td>可选</td><td>常驻远程协同网关、<code>service.remote</code> 事件/控制与指数退避重连</td></tr>
-        <tr><td><code>agent-profile</code></td><td>否</td><td>否</td><td>纯声明式角色技能包（<code>agents[]</code> + <code>prompts/*.md</code> + <code>skills/*/SKILL.md</code>）</td></tr>
+        <tr><td><strong>① 接入</strong></td><td>一天接一个系统</td><td>浏览器探索探针 + Creator Mode + 5 类插件形态，把 OA / ERP / 内部系统快速接进工作台</td></tr>
+        <tr><td><strong>② 协作</strong></td><td>首日拿到真实结果</td><td>唯一「AI 助手」+ 20 个固定元工具 + 对话内 <code>ibase-card</code> 业务卡片 + 人话写审批卡</td></tr>
+        <tr><td><strong>③ 沉淀</strong></td><td>把老师傅经验固化成规矩</td><td>规则中心 v3.2（4 积木元数据 + <code>delta_since_last_action</code>）+ 自动化方案（SOP）蓝图</td></tr>
+        <tr><td><strong>④ 自治</strong></td><td>可控、可验证、可回滚</td><td>授权前置去审批（<code>PreauthorizedWriteGrant</code>）、对象级执行台账、非对称 4 态保护与无损热升级</td></tr>
       </tbody>
     </table></div>
 
-    <h2 id="spec-v24">4. Spec v2.4 Manifest 与 500 动作契约</h2>
-    <p><code>plugin.json</code> 遵循 <code>@ibase/plugin-sdk/schema/plugin.schema.json</code>（JSON Schema Draft 2020-12）：</p>
+    <h3>2.2 进程隔离、企业权限边界与白标部署</h3>
     <ul>
-      <li><strong>动作上限提升至 500</strong>：配合通用 MCP 懒加载检索，插件可声明最多 500 个 <code>service.actions[]</code>。</li>
-      <li><strong>检索元数据</strong>：插件级可配 <code>summary</code>（≤ 200 字符）与 <code>domains[]</code>（≤ 32 项、每项 ≤ 48 字符）；动作级可配 <code>domain</code> 与 <code>tags[]</code>（≤ 16 项），显著提升多插件召回准确率。</li>
-      <li><strong>最小暴露原则</strong>：仅供插件自身 UI 调用的动作必须标注 <code>"exposure": "ui-only"</code>，宿主会在联邦调度层拦截外部直接调用；面向 Agent 的动作必须声明完整 <code>inputSchema</code>。</li>
+      <li><strong><code>PluginServiceHost</code> 子进程隔离与护栏</strong>：每个启用服务的插件运行在独立 Node 24 子进程中，强制施加 V8 堆内存上限（<code>--max-old-space-size=512</code>，默认 <strong>512 MiB</strong>）；<code>on-demand</code> 进程短时间连续崩溃触发熔断并返回 <code>IBASE_PLUGIN_CRASH_LOOP</code>；<code>daemon</code> 常驻进程按指数退避自动恢复。</li>
+      <li><strong>企业权限归业务插件（基座不做凭据保险箱）</strong>：自 Spec v2.3 起已彻底移除 <code>service.platformAccess</code> 与 <code>ctx.platform.*</code>。企业登录、岗位/部门 RBAC、店铺凭据与第三方/自有云请求全部由业务插件对接企业既有 OA/业务系统沿用；基座仅提供可选的托管浏览器会话便利能力 <code>ctx.connections.fetch(...)</code>（受 <code>allowedOrigins</code> 与 <code>cookieAccess</code> 约束），个人版「完全访问」模式保持零拦截。</li>
+      <li><strong>外置 <code>deployment.json</code> 白标定制（Fail-Closed）</strong>：无 <code>deployment.json</code> 时客户端以纯净 BYOK 通用桌面端运行；注入随包 <code>resources/deployment.json</code> 后自动切换为企业定制品牌（<code>brand</code>、受控 <code>login</code> 布局、<code>packaging</code> 独立应用标识与隔离 <code>userData</code>、L0 OAuth2 + PKCE 登录网关、Bootstrap 动态租户品牌与私有插件源 Feed）。正式安装包自动忽略运行期环境变量覆盖，配置非法时直接报错拒绝降级。</li>
+      <li><strong>物理分库 SQLite 与端到端 <code>traceId</code></strong>：宿主基于 Node 24 原生 <code>node:sqlite</code>（WAL 模式）按职责物理分库——<code>host-runtime.sqlite</code>（消息中心与外接路由）、<code>automation/rule-center.sqlite</code>（规则/SOP 运行态与 Outbox）、<code>datasets.sqlite</code>（数据集缓存与标签纪元）、<code>telemetry/tool-traces.sqlite</code>（仅元数据遥测，30 天 / 50,000 行 / 50 MiB 自动轮转）；每个插件独享隔离 <code>plugin.sqlite</code> 与按天脱敏日志 <code>log/plugins/&lt;pluginId&gt;/service-YYYY-MM-DD.jsonl</code>。</li>
     </ul>
 
-    <h2 id="mcp-federation">5. 外部 MCP 联邦接入（<code>contributes.mcpServers[]</code>）</h2>
-    <p>Spec v2.4 支持插件声明最多 <strong>8</strong> 个外部原生 MCP 服务，支持 <code>http</code> 与 <code>stdio</code> 两种互斥传输协议，且默认以 <code>exposure: "federated"</code> 索引进 <code>CapabilitySearch</code>：</p>
+    <!-- ==================================================================== -->
+    <h2 id="templates">3. 5 类插件形态与工程规范</h2>
+    <h3>3.1 官方 5 类脚手架形态（<code>ibase-plugin create --template</code>）</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>模板 (<code>--template</code>)</th><th>需要 <code>service</code></th><th>需要 <code>ui</code></th><th>核心清单字段</th><th>典型适用场景</th></tr></thead>
+      <tbody>
+        <tr><td><code>action-suite</code></td><td>是（<code>on-demand</code>）</td><td>推荐</td><td><code>service.actions[]</code> + <code>storage</code> + <code>ui</code> + 可选 <code>automation.ruleCenter</code>（加 <code>--with-rule-center</code> 生成 L2 骨架）</td><td>含本地 SQLite 账本、工作台页面、读写动作与规则/SOP 接入的完整业务套件</td></tr>
+        <tr><td><code>pure-mcp</code></td><td>仅动态凭据时</td><td>否</td><td><code>contributes.mcpServers[]</code></td><td>零动作或轻鉴权接入外部 HTTP / <code>stdio</code> 原生 MCP Server，默认 <code>federated</code></td></tr>
+        <tr><td><code>model-provider</code></td><td>是（<code>on-demand</code>）</td><td>可选</td><td><code>contributes.modelProviders[]</code> + <code>service.actions[]</code></td><td>接入 OpenAI 兼容模型网关、短期凭据按 <code>expiresAt</code> 内存续期与额度查询</td></tr>
+        <tr><td><code>daemon-remote</code></td><td>是（<code>daemon</code>）</td><td>可选</td><td><code>service.lifecycle: "daemon"</code> + <code>contributes.messageChannels[]</code> + <code>service.remote</code> + <code>connectors</code></td><td>常驻长连接网关、IM/外部消息通道推送与移动端远程审批协同</td></tr>
+        <tr><td><code>agent-profile</code></td><td>否</td><td>否</td><td><code>agents[]</code> + <code>prompts/*.md</code> + <code>skills/*/SKILL.md</code></td><td>纯声明式跨引擎专家角色提示词、领域方法论技能包与推荐模型配置</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>3.2 TS-first 工程化与产物纯净度红线</h3>
+    <ul>
+      <li><strong>全量 TypeScript 与模块化 <code>dist/service/</code></strong>：服务端源码（<code>src/&lt;id&gt;/</code>）使用 100% TypeScript，按 <code>index.ts</code> → <code>shared/</code> → <code>domains/&lt;domain&gt;/&lt;feature&gt;/{actions,service,repository,types}.ts</code> 分层，通过 Rolldown（<code>preserveModules: true</code>）或同等构建器编译为模块化 ESM 目录 <code>plugins/&lt;id&gt;/dist/service/index.mjs</code>（内联 SDK 映射至 <code>_sdk/</code>，零 <code>node_modules/</code> 路径段），<strong>严禁在中大型套件中把整个服务端打成单个巨型 <code>dist/service.mjs</code></strong>。</li>
+      <li><strong>Biome Lint 与文件规模预算</strong>：推荐配置 <code>biome.json</code> 执行统一代码静态检查；所有 <code>.ts</code> / <code>.tsx</code> / <code>.css</code> 文件遵循 <strong>1000 行软预警（WARN） / 1500 行硬红线（ERROR）</strong> 的 Anti-God-File 预算。</li>
+      <li><strong>交付包纯净度强校验</strong>：可发布目录 <code>plugins/&lt;id&gt;/</code> 严禁包含 <code>node_modules/</code>、<code>*.map</code>、锁文件、凭据文件或明文密钥；<code>package.json</code> 严禁声明 <code>scripts</code> 或任何 <code>dependencies</code>；全包文本文件必须统一 <strong>LF（<code>\n</code>）</strong> 换行以保证 ZIP 与 SHA-256 跨平台确定性。</li>
+    </ul>
+
+    <!-- ==================================================================== -->
+    <h2 id="spec-v32">4. Manifest v3.2 与 20 元工具 Meta-MCP 总线</h2>
+    <h3 id="spec-v24">4.1 Manifest v3.2 清单契约与 500 动作上限（兼容 v2.2–v3.1）</h3>
+    <p><code>plugin.json</code> 遵循 <code>@ibase/plugin-sdk/schema/plugin.schema.json</code>（JSON Schema Draft 2020-12，<code>compatibility.contractVersion: 2</code>），单插件最多声明 <strong>500</strong> 个 <code>service.actions[]</code>：</p>
+    <ul>
+      <li><strong>L0 → L1 → L2 → L3 渐进发现</strong>：严禁将插件动作平铺注入模型上下文。通过插件级 <code>summary</code>（≤ 200 字符）与 <code>domains[]</code>（≤ 32 项、每项 ≤ 48 字符）及动作级 <code>domain</code>（≤ 48 字符）与 <code>tags[]</code>（≤ 16 项、每项 ≤ 40 字符）配合混合检索打分按需发现，不在主模型前挂每轮必跑的小路由模型。</li>
+      <li><strong>最小暴露原则（<code>exposure</code>）</strong>：<code>"agent"</code>（默认）面向对话/自动化/远程通道，<strong>必须声明完整 <code>inputSchema</code></strong>（宿主在调用前强校验，不合规抛 <code>IBASE_PLUGIN_INVALID_PARAMS</code>）；<code>"ui-only"</code> 仅供本插件隔离 UI 调用，宿主在入口硬拦截非 UI 来源。</li>
+      <li><strong>跨仓唯一真值基准</strong>：客户端宿主、SDK CLI 与离线单测统一依据 <code>@ibase/plugin-sdk/contracts/manifest-conformance-fixtures.json</code> 保证校验行为 100% 一致。</li>
+    </ul>
+
+    <h3>4.2 20 个固定通用 Meta-MCP 工具总线</h3>
+    <p>无论安装多少业务套件（每插件最多 500 动作）或外部联邦 MCP（每 Server 最多 200 工具），客户端唯一总线 <code>LocalMcpBridge</code> 向内置引擎与外部通用执行引擎暴露的顶层工具始终收敛为固定常数级（最多 <strong>20 个</strong>），并通过 <code>X-Ibase-Workspace</code> 与 <code>X-Ibase-Session</code> 请求头隔离作用域：</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>分组</th><th>元工具清单（共 20 个）</th><th>核心职责</th></tr></thead>
+      <tbody>
+        <tr><td><strong>插件发现与执行（5）</strong></td><td><code>ibase_plugin_list</code>、<code>ibase_plugin_search</code>、<code>ibase_plugin_describe</code>、<code>ibase_plugin_connections</code>、<code>ibase_plugin_invoke</code></td><td>概览地图、统一 <code>CapabilitySearch</code> 检索（含外部联邦虚拟动作 <code>mcp.&lt;serverId&gt;.&lt;toolName&gt;</code>）、按需拉取 <code>inputSchema</code>、连接消歧与受控调用（内置读穿缓存、<code>bypassCache</code> 与 &gt; 16 KiB 自动落盘 <code>dataRef</code>）</td></tr>
+        <tr><td><strong>数据集读取与聚合（2）</strong></td><td><code>ibase_data_read</code>、<code>ibase_data_query</code></td><td>按 <code>cursor</code> 分片读取大结果；本地 0 Token 二次聚合（<code>groupBy</code> + <code>ratio</code> 重算与 <code>derive</code> 血缘派生）</td></tr>
+        <tr><td><strong>跨引擎角色与技能（4）</strong></td><td><code>ibase_agent_list</code>、<code>ibase_agent_describe</code>、<code>ibase_skill_list</code>、<code>ibase_skill_read</code></td><td>发现与读取插件注册角色（<code>plugin:&lt;pluginId&gt;:&lt;agentId&gt;</code>）及渐进式 Skill 方法论文档</td></tr>
+        <tr><td><strong>待办与引擎能力（2）</strong></td><td><code>ibase_inbox_upsert</code>、<code>ibase_harness_capabilities</code></td><td>向全局工作台投递带证据与勾选动作的统一待办提案；探测当前执行引擎能力集</td></tr>
+        <tr><td><strong>子代理协同（3）</strong></td><td><code>ibase_subagent_run</code>、<code>ibase_subagent_status</code>、<code>ibase_subagent_send</code></td><td>L3 专家子代理隔离委派、异步进度查询与多轮续传</td></tr>
+        <tr><td><strong>规则中心与 SOP（2）</strong></td><td><code>ibase_rule_inspect</code>、<code>ibase_rule_apply</code></td><td>只读查看 4 积木元数据/SOP 实例/对象台账；受控编排 SOP、纳入/移出对象池、热升级与回滚（结构性变更强 <code>confirm: true</code> 门控）</td></tr>
+        <tr><td><strong>Creator Studio（2）</strong></td><td><code>ibase_studio_inspect</code>、<code>ibase_studio_apply</code></td><td>实时运行期契约自省；暂存区预检后原子创建、更新与回滚持久化 Studio 插件（强 <code>confirm: true</code> 门控）</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="mcp-federation">4.3 外部原生 MCP 联邦接入（<code>contributes.mcpServers[]</code>）</h3>
+    <p>单插件最多声明 <strong>8</strong> 个外部原生 MCP Server，支持 <code>http</code> 与 <code>stdio</code> 两种互斥传输；默认 <code>exposure: "federated"</code>（零上下文膨胀，单 Server 缓存上限 200 工具，统一走副作用判定与写审批），也支持 <code>"passthrough"</code>（直通原生 MCP 协议特性，生命周期严格绑定插件启停与卸载）：</p>
     <div class="code"><pre><code>{
-  "contractVersion": 2,
+  "compatibility": { "contractVersion": 2, "piVersion": "&gt;=0.58.0", "platforms": ["win32", "darwin", "linux"] },
   "id": "acme-mcp-bridge",
   "category": "mcp",
   "contributes": {
@@ -169,11 +241,11 @@ npm run dev:profile -- --profile corp-dev --port 5174 --deployment ..\my-corp-pl
         "credentialsAction": "mcp.issueCredentials"
       },
       {
-        "id": "local-sqlite-stdio",
+        "id": "local-cli-stdio",
         "name": "本地只读分析工具",
         "transport": "stdio",
         "command": "node",
-        "args": ["./bin/mcp-server.mjs"],
+        "args": ["./dist/mcp-server.mjs"],
         "exposure": "federated",
         "defaultSideEffect": "read"
       }
@@ -181,83 +253,381 @@ npm run dev:profile -- --profile corp-dev --port 5174 --deployment ..\my-corp-pl
   }
 }</code></pre></div>
     <div class="callout warn">
-      <strong>安全校验红线</strong>：<code>http</code> 仅允许 <code>https://</code> 且禁止 URL 内嵌明文账号密码；<code>stdio</code> 的 <code>command</code> 严禁包含 Shell 注入元字符；声明 <code>credentialsAction</code> 时必须同时定义 <code>service</code> 及对应动作。
+      <strong>安全校验红线</strong>：<code>http</code> 仅允许 <code>https://</code> 且禁止 URL 内嵌明文账号密码；<code>stdio</code> 的 <code>command</code> 严禁含 Shell 注入元字符；声明 <code>credentialsAction</code> 时必须同时声明 <code>service</code> 与该动作；工具副作用按注解优先（<code>destructiveHint: true</code> → <code>write</code>、<code>readOnlyHint: true</code> → <code>read</code>、其余回退至 <code>defaultSideEffect ?? 'write'</code>）。
     </div>
 
-    <h2 id="model-providers">6. 模型供应商与跨引擎角色清单</h2>
+    <h3 id="model-providers">4.4 模型供应商与跨引擎专家角色</h3>
     <ul>
-      <li><strong><code>contributes.modelProviders[]</code></strong>：最多声明 8 个 <code>openai-compatible</code> 供应商，提供 <code>modelsAction</code>、<code>credentialsAction</code>（返回 <code>expiresAt</code> 短期凭据与 <code>available</code> 状态）及可选 <code>usageAction</code>。当上游不可用时返回 <code>available: false</code>，宿主将自动优雅降级。</li>
-      <li><strong><code>agents[]</code> 角色清单</strong>：最多声明 8 个跨 Harness 通用角色（含 <code>id</code> / <code>name</code> / <code>description</code> / <code>promptFile</code> / <code>recommendedSkills[]</code> / <code>preferredHarnessId</code> / <code>preferredModelId</code>），其中 <code>promptFile</code> 必须为插件目录内相对 <code>.md</code> 路径且 ≤ 32 KiB。</li>
+      <li><strong><code>contributes.modelProviders[]</code>（上限 8 个）</strong>：声明 <code>openai-compatible</code> 供应商（<code>modelsAction</code>、<code>credentialsAction</code> 与可选 <code>usageAction</code>）。宿主按复合键 <code>(provider, modelId)</code> 在统一 <code>ModelPicker</code> 中管理；短期 <code>apiKey</code> 仅存主进程内存并按 <code>expiresAt</code> / <code>refreshBeforeSeconds</code> 精确续期，绝不落盘或泄露至日志；上游不可用时返回 <code>available: false</code> 优雅降级。</li>
+      <li><strong><code>agents[]</code> 跨引擎角色清单（上限 8 个）</strong>：声明 <code>id</code>、<code>name</code>、<code>description</code>、<code>promptFile</code>（相对 <code>.md</code> 路径且 ≤ 32 KiB）、<code>recommendedSkills[]</code>、<code>preferredHarnessId</code> 与 <code>preferredModelId</code>（目标模型不可用时自动回退至会话默认模型）。宿主注册为 <code>plugin:&lt;pluginId&gt;:&lt;agentId&gt;</code>，供所有执行引擎复用。</li>
     </ul>
 
-    <h2 id="sdk-swr">7. <code>@ibase/plugin-sdk</code> 与 SWR 同步边界</h2>
+    <!-- ==================================================================== -->
+    <h2 id="dataset-cache">5. 通用数据集缓存与零 Token 二次聚合</h2>
+    <p>Spec v3.1+ 引入全平台通用数据集与大结果文件仓（<code>HostDatasetStore</code>），插件无需手写缓存框架，只需按数据性质声明最多 <strong>3 个可选策略字段</strong>，即可实现跨对话/规则/定时任务共享、连接级标签精准失效与本地 0 Token 二次聚合：</p>
+
+    <h3>5.1 3 字段缓存策略与标签精准写失效</h3>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>导出路径</th><th>核心职责</th></tr></thead>
+      <thead><tr><th>字段</th><th>声明位置</th><th>取值约束</th><th>宿主通用行为（优先级：运行期返回值 &gt; Manifest &gt; 宿主兜底）</th></tr></thead>
       <tbody>
-        <tr><td><code>@ibase/plugin-sdk/runtime</code></td><td>零依赖运行期助手：10 类错误码、四态写台账常量、信封构造器、分页归一化、Schema 校验</td></tr>
-        <tr><td><code>@ibase/plugin-sdk/swr</code></td><td>轻量 SWR 后台同步协调器（<code>inFlight</code> 去重、分级 TTL、结构指纹 Diff、失败退避）</td></tr>
-        <tr><td><code>@ibase/plugin-sdk/testing</code></td><td>纯 Node 24 离线测试底座：内存 SQLite、Route Fetch Mock、<code>assertModelProviderContract</code>、<code>assertMcpServerManifestContract</code>、<code>createMockMcpHttpServer</code></td></tr>
-        <tr><td><code>@ibase/plugin-sdk/contracts/manifest-conformance-fixtures.json</code></td><td>跨 CLI、Python 校验器与 <code>ibase-client</code> 宿主共享的规范一致性测试夹具</td></tr>
+        <tr><td><code>cacheTtlMs</code> / <code>expiresAt</code></td><td>读动作 / <code>factSource</code> / 返回体 / <code>ctx.dataset.save</code></td><td><code>0</code> 或 <code>10_000..604_800_000</code>（10 秒～7 天）</td><td><code>0</code> 表示禁跨查询复用（每次直查）；未填按宿主默认（规则 5m / 对话 10m / 长任务 2h）</td></tr>
+        <tr><td><code>cacheScope</code></td><td>读动作 / <code>factSource</code> / 返回体 / <code>ctx.dataset.save</code></td><td><code>'session'</code> | <code>'connection'</code></td><td><code>'session'</code> 仅当前会话复用；<code>'connection'</code> 同插件同连接下跨规则、对话、子代理与定时任务全端共享</td></tr>
+        <tr><td><code>cacheTags[]</code> ↔ <code>invalidatesTags[]</code></td><td>读侧 <code>cacheTags</code>；写侧 <code>invalidatesTags</code></td><td>最多 8 个标签（写侧支持 <code>'*'</code>）</td><td>基于 <code>dataset_tag_epochs</code>（含 <code>__unscoped__</code> 哨兵）实现连接级精确写失效且绝不误伤其他连接；未配 <code>cacheTags</code> 的历史/整点报表纯按 TTL 过期，天然免疫写操作</td></tr>
       </tbody>
     </table></div>
+
+    <h3>5.2 <code>ctx.dataset</code> 落盘复用与本地 0 Token 二次聚合</h3>
+    <ul>
+      <li><strong><code>queryKey</code> vs <code>grainKey</code> 与零形态漂移</strong>：<code>queryKey</code> 保留分页参数（<code>page</code> / <code>pageSize</code> / <code>cursor</code>），杜绝 Page 2 误命中 Page 1；<code>&lt;= 16 KiB</code> 读穿命中保持内联文本（<code>preferInlinePlainText</code>），<code>&gt; 16 KiB</code> 自动落盘返回轻量 <code>dataRef</code>（<code>r_&lt;sha256&gt;</code>），传 <code>bypassCache: true</code> 可强制回源。</li>
+      <li><strong>规则中心全量超集复用 + Single-Flight</strong>：规则 A 扫描全量对象落盘完整指标列（<code>coverage: 'all'</code>）后，规则 B 在有效期内查询子集指标或指定对象可直接 0 RPC 复用，冷缓存并发自动 Single-Flight 合并；失败/缺数结果绝不入复用池。</li>
+      <li><strong>显式二次聚合流水线（<code>ibase_data_query</code> / <code>ctx.dataset.query</code>）</strong>：支持 <code>where</code>（Kleene 三态）→ <code>groupBy</code>（≤ 6 维、≤ 10,000 桶，超限抛 <code>IBASE_DATASET_GROUP_CARDINALITY_EXCEEDED</code>）→ <code>count / sum / avg / min / max / ratio</code> → <code>having</code> → <code>orderBy</code> TopN → <code>derive</code>（血缘继承源 <code>cacheTags</code>）。<strong>数学铁律</strong>：比率指标必须用 <code>op: 'ratio'</code> 按 <code>SUM(numerator)/SUM(denominator)*scale</code> 重算，分母为 0 返回 <code>null</code>，严禁对比率列做简单 <code>avg</code>。</li>
+      <li><strong>四重自动生命周期托管</strong>：读写惰性拦截 + 启动清孤儿/<code>.staging</code> + 5 分钟后台巡检 + 512 MiB 配额 LRU 驱逐（活跃租约防误删），统计可在「设置 → 存储」实时查看并一键清理。</li>
+    </ul>
+
+    <div class="code"><pre><code>// 在 plugin.json 中为读/写动作声明 3 字段缓存策略与标签失效
+{
+  "service": {
+    "actions": [
+      {
+        "name": "campaigns.list",
+        "title": "查询推广计划列表",
+        "sideEffect": "read",
+        "cacheTtlMs": 180000,
+        "cacheScope": "connection",
+        "cacheTags": ["campaigns"]
+      },
+      {
+        "name": "campaigns.updateBudget",
+        "title": "调整计划日预算",
+        "sideEffect": "write",
+        "riskLevel": "medium",
+        "invalidatesTags": ["campaigns"]
+      }
+    ]
+  }
+}</code></pre></div>
+
+    <h3 id="sdk-swr">5.3 <code>@ibase/plugin-sdk/swr</code> 适用边界与禁用红线</h3>
+    <p>对于通用业务报表、列表和规则取数，<strong>请优先使用上述 3 字段缓存与 <code>ctx.dataset</code></strong>；<code>@ibase/plugin-sdk/swr</code> 仅作为轻量后台协调器保留，适用于<strong>低频字典、类目树、账号健康态与小型配置快照</strong>。</p>
     <div class="callout warn">
-      <strong><code>@ibase/plugin-sdk/swr</code> 严格禁用红线</strong>：<br />
-      1. 写前强一致校验（不可逆外部写操作前必须实时强查 + 四态台账）；<br />
-      2. OAuth 令牌或短期凭据精确续期（必须按 <code>expiresAt</code> 精确刷新）；<br />
-      3. 大明细表全量指纹比对（订单/流水必须走游标/时间窗口增量 + SQLite 复合主键 <code>UPSERT</code>）；<br />
-      4. WebSocket / SSE 实时 Push 流（严禁退化为 SWR 轮询）。
+      <strong><code>@ibase/plugin-sdk/swr</code> 严格禁用红线（4 禁）</strong>：<br />
+      1. <strong>写前强一致校验</strong>：不可逆外部写操作前的余额、状态、锁版本核验必须实时强查（<code>cacheTtlMs: 0</code>）+ 四态台账；<br />
+      2. <strong>OAuth / 短期凭据精确续期</strong>：模型供应商与 MCP 动态凭据必须按 <code>expiresAt</code> 精确刷新；<br />
+      3. <strong>大明细表全量指纹比对</strong>：订单、流水、任务等大表必须走游标/时间窗口增量 + <code>ctx.db</code> SQLite 复合主键 <code>UPSERT</code>；<br />
+      4. <strong>WebSocket / SSE 实时 Push 流</strong>：常驻实时推送严禁退化为 SWR 轮询。
     </div>
 
-    <h2 id="errors-ledger">8. 10 类错误码与四态写台账</h2>
-    <p>所有 Service 动作严禁自造顶层错误码，也禁止失败时伪造空成功 <code>ok: true</code>，细分原因统一放入 <code>error.subCode</code>：</p>
+    <!-- ==================================================================== -->
+    <h2 id="rule-center-sop">6. 规则中心 v3.2 与自动化方案（SOP）内核</h2>
+    <p>规则中心是 Ibase 的通用确定性自动化内核：运行期<strong>未命中严格 0 Token</strong>，命中时优先执行确定性插件动作或内置待办，仅在低频编排、定时生产对象或异常研判时才按需唤醒 AI 助手。</p>
+
+    <h3>6.1 L1 / L2 / L3 三档渐进接入与 4 积木元数据</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>档位</th><th>插件需实现内容</th><th>宿主提供的确定性能力</th></tr></thead>
+      <tbody>
+        <tr><td><strong>L1 · 零改造</strong></td><td>已有公开只读 <code>service.actions</code> 或联邦 MCP（向下兼容已废弃的 v2.5 <code>monitors[]</code> / <code>templates[]</code>）</td><td>配置期 AI 懒探测编排、底层参数自动折叠、非结构化语义需求自动分流定时 AI 任务</td></tr>
+        <tr><td><strong>L2 · 推荐标准</strong></td><td>声明 <code>automation.ruleCenter</code>（<code>specVersion: 3</code>）与 4 积木元数据（静态 <code>staticMetadata</code> 或动态 <code>metadataAction</code> + <code>ctx.runtime.rules.invalidateMetadata()</code>）+ 可选 <code>events[]</code>（上限 32）</td><td>对象优先乐高插槽（跨插件按标准 <code>linkKeys</code> 自动匹配）、Kleene 三态与恒达标静态阻断、跨周期水位线、<code>delta_since_last_action</code>、对象台账、本地 SQLite 历史与事件定点触发（<code>from_event</code>，<code>hop &lt;= 2</code> 防环）</td></tr>
+        <tr><td><strong>L3 · 多端云协同</strong></td><td>在 L2 基础上注册 <code>coordination.{verifyRunAction, reportRunAction, syncRuleAction, transferOwnerAction}</code></td><td><code>owner_runtime_key</code> 本地 0 QPS 快筛 + 云端轻量 CAS 防抢跑 + <code>config_revision</code> 快照冻结 + 事务性加密 Outbox 断网补传与死信保护</td></tr>
+      </tbody>
+    </table></div>
     <ul>
-      <li><strong>硬熔断（<code>retryable: false</code>）</strong>：<code>AUTH_EXPIRED</code>、<code>CAPTCHA_REQUIRED</code></li>
-      <li><strong>可退避重试</strong>：<code>RATE_LIMITED</code>、<code>TIMEOUT</code>、<code>UPSTREAM_ERROR</code></li>
-      <li><strong>不可重试业务错误</strong>：<code>PERMISSION_DENIED</code>、<code>INVALID_PARAMS</code>、<code>NOT_FOUND</code>、<code>CONFLICT</code>、<code>NOT_CONFIGURED</code></li>
+      <li><strong>4 积木元数据（<code>RuleCenterPluginMetadata</code>）</strong>：① <code>objectTypes[]</code>（上限 32，含标准语义 <code>linkKeys</code> 如 <code>sku_code</code> / <code>order_no</code> / <code>ticket_no</code> / <code>shop_id</code> 与 <code>selectorAction</code>）；② <code>factSources[]</code>（上限 64，<code>bindMode: 'global' | 'by_object'</code>、<code>fetchAction</code>、多时间窗 <code>windows[]</code>、<code>metrics[]</code>，返回 <code>factStatus: 'VALID' | 'DATA_UNAVAILABLE' | 'AUTH_REQUIRED' | 'FACTS_UNSTABLE' | 'WRITE_CONFLICT'</code> 严格 Fail-Closed）；③ <code>actions[]</code>（上限 64，支持 <code>per_object | batch | per_run</code> 粒度与 <code>conflictsWith[]</code> 互斥校验）；④ <code>presets[]</code>（上限 32，软推荐不锁死自由组合）。</li>
+      <li><strong>废弃提示</strong>：Spec v2.5 过渡字段 <code>automation.monitors[]</code> 与 <code>automation.templates[]</code> 已标记为 <code>@deprecated</code>，宿主保持向下兼容，新插件一律接入 <code>automation.ruleCenter</code>。</li>
     </ul>
-    <p>外部不可逆写操作必须在 <code>plugin.sqlite</code> 中严格记录四态写台账：<code>not_sent → uncertain → succeeded | rejected</code>。若发生超时或网络中断，必须标为 <code>uncertain</code> 并在后续回查对账，严禁盲目重发导致重复扣款或重复下单。</p>
 
-    <h2 id="ui-csp">9. UI 接入与严格 CSP 规范</h2>
+    <h3>6.2 条件 DSL、动作锚点 <code>delta_since_last_action</code> 与对象级防失控台账</h3>
     <ul>
-      <li><strong>独立沙盒页面</strong>：推荐 React 19 + TypeScript + Vite 多入口构建到 <code>dist/ui/</code>，通过 <code>window.ibasePlugin</code> 预加载桥与 Service 动作通信。</li>
-      <li><strong>严格 CSP 策略</strong>：禁止内联 <code>&lt;script&gt;</code>、禁止 <code>eval</code> / <code>new Function</code>、禁止加载外部 CDN 脚本与样式，所有静态资源必须随插件包本地打包。</li>
-      <li><strong>宿主主题与双语联动</strong>：引入 <code>@ibase/plugin-sdk/i18n</code> 桥接宿主 <code>/_host/i18n.js</code>，并通过 CSS 变量自动响应宿主深色/浅色主题切换。</li>
+      <li><strong><code>RuleConditionProgramV3</code></strong>：支持 1–3 个条件组（组间 <code>AND</code>/<code>OR</code>），每组 1–5 条比较（组内 <code>ALL</code>/<code>ANY</code>/<code>NONE</code>），8 种算子（<code>GT/GTE/LT/LTE/EQ/NE/IN/NOT_IN</code>），支持跨源跨窗 <code>FACT × multiplierPct</code> 对比，并在配置/试跑/保存/启用四处静态拦截恒达标（含同源同口径自比）。</li>
+      <li><strong>新增动作锚点 <code>delta_since_last_action</code>（v3.2）</strong>：在 <code>current</code> / <code>delta_since_last</code> / <code>newly_entered</code> 基础上新增动作锚点增量模式（配合 <code>initialBaseline: 'allow' | 'wait'</code>）。宿主在 <code>rule_target_ledger.last_action_facts_json</code> 记录该对象上次成功执行动作时刻的脱敏指标快照，仅当动作写回成功后才更新锚点——0 Token 精准表达“达标且距上次调整后指标再新增 Δ 才再次触发”，彻底根治持续达标连调。</li>
+      <li><strong>持久化对象执行台账（<code>rule_target_ledger</code>）</strong>：通过 <code>HostRuleThrottle</code> 提供跨重启防失控护栏：<code>triggerMode: 'always' | 'edge'</code>（上升沿滞回）、<code>cooldownSec</code>、<code>maxPerDayPerTarget</code>（单对象日上限）、<code>maxTotalPerTarget</code>（累计上限）、<code>maxDailyDeltaPerTarget</code> + <code>deltaParamKey</code>（单日累计变动封顶）、<code>dedupeSameFacts</code>（上游快照 SHA-256 指纹未变去重）以及单对象 <code>muted</code> / <code>mutedReason</code> 静音干预。</li>
     </ul>
 
-    <h2 id="cli-feed">10. CLI 门禁校验与私有源发布</h2>
-    <div class="code"><pre><code># 1. 全量静态与一致性门禁（校验 connectors、slots、inputSchema、LF 换行、秘钥扫描）
-ibase-plugin validate ./my-biz-suite
+    <h3>6.3 自动化方案（SOP）容器、4 态非对称生命周期与 <code>sopProvider</code> SPI</h3>
+    <p>产品层向业务用户呈现为「自动化方案（SOP）」，采用极简三表协同（<code>sop_instances</code> + 共享对象池 + <code>sop_instance_revisions</code> 最多 20 版快照），遵循<strong>授权前置去审批</strong>原则——用户在预览人话蓝图并启用方案的那一刻一次性签发绑定 <code>sopId</code>/<code>ruleId</code> 的 <code>PreauthorizedWriteGrant</code>，运行期在红线内 0 弹窗静默自动执行：</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>SOP 状态</th><th><code>producer</code> 生产任务（油门）</th><th>监管/护栏规则集（刹车与巡航）</th><th>约束与行为</th></tr></thead>
+      <tbody>
+        <tr><td><code>active</code></td><td>运行</td><td>运行（重启时先启动并过 Drift 校验）</td><td>新对象入池、全池受控巡航；规则可设 <code>isGuardrail: true</code> 与 <code>exitSopOnSuccess: true</code>（止损成功后自动移出对象池防复活）</td></tr>
+        <tr><td><code>draining</code>（只守不建）</td><td>暂停</td><td><strong>保持运行</strong></td><td>停止新建业务对象，但已有池内对象继续受止损与控额规则守护，绝不裸奔</td></tr>
+        <tr><td><code>paused</code></td><td><strong>强制联动暂停</strong></td><td>暂停 / 核心护栏熔断</td><td><strong>铁律：无刹车绝不允许踩油门</strong>；监管规则全停或护栏熔断自动联停生产任务并推送高优通知</td></tr>
+        <tr><td><code>archived</code></td><td>归档冻结</td><td>归档冻结</td><td>永久停止调度，只读保留历史台账，支持「复制为新方案」</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>三层分离与无损热升级</strong>：将模板层（<code>SopTemplateSpec</code>）、本地覆盖层（<code>connectionId</code> + 个性化参数）与运行态现场（共享对象池 + <code>rule_target_ledger</code>）彻底解耦。模板升级时执行 3-Way Merge 保留用户覆盖且<strong>100% 不断账</strong>；Major 变更（新增写动作或放大红线）要求重签预授权，并支持<strong>「原地热升级」</strong>或<strong>「蓝绿切流（旧实例切 <code>draining</code> 守老对象，新模板接新对象）」</strong>与一键回滚 <code>rev-N</code>。导出或发布模板前强制剥离 <code>connectionId</code>、业务对象 ID、运行态台账并过密钥扫描。</li>
+      <li><strong>静态模板与可插拔团队模板库 SPI</strong>：轻量插件可在 <code>automation.ruleCenter.staticMetadata.sopTemplates[]</code>（上限 16 个）内置开箱 SOP 模板；带企业后台与 RBAC 权限体系的插件可声明 <code>automation.ruleCenter.sopProvider</code>，让团队打法资产独立于插件发版云端迭代：</li>
+    </ul>
+    <div class="code"><pre><code>{
+  "automation": {
+    "ruleCenter": {
+      "specVersion": 3,
+      "staticMetadata": {
+        "schemaVersion": 3,
+        "revision": "1.2.0",
+        "objectTypes": [/* ... */],
+        "factSources": [/* ... */],
+        "actions": [/* ... */],
+        "sopTemplates": [
+          {
+            "schemaVersion": 1,
+            "id": "inventory-guard-sop",
+            "version": "1.0.0",
+            "title": "低库存自动守护方案",
+            "rules": [/* isGuardrail / exitSopOnSuccess / conditionProgramV3 / throttle */],
+            "tasks": [{ "id": "daily-review", "title": "每日复盘汇总", "role": "observer", "promptTemplate": "..." }]
+          }
+        ]
+      },
+      "sopProvider": {
+        "listAction": "sop.listTemplates",
+        "getAction": "sop.getTemplate",
+        "publishAction": "sop.publishTemplate",
+        "checkUpdatesAction": "sop.checkUpdates"
+      }
+    }
+  }
+}</code></pre></div>
 
-# 2. 打包确定性发布 ZIP（纯 Node 24 ZIP_STORED）
-ibase-plugin pack ./my-biz-suite --out ./dist-feed/my-biz-suite-0.1.0.zip
+    <!-- ==================================================================== -->
+    <h2 id="write-approval">7. 写操作安全、人话审批与四态写台账（SDK 3.2.3）</h2>
+    <p>任何 <code>sideEffect: "write"</code> 动作默认由宿主渲染不可伪造的「业务人话确认卡」。<strong><code>@ibase/plugin-sdk@3.2.3</code></strong> 补齐了清单级与运行期双层人话展示契约，让审批主视图只讲清晰业务语言，原始机器键与技术参数（如 <code>itemKeys</code>、<code>decision</code>、<code>dryRun</code>）自动折叠至「查看技术详情 ▾」，敏感键（<code>token</code> / <code>secret</code> / <code>password</code> / <code>cookie</code> / <code>authorization</code> / <code>api_key</code> 等）自动剥离脱敏。</p>
 
-# 3. 生成私有插件源 catalog.json（支持 optional / recommended / required 更新策略）
-ibase-plugin build-feed --dir ./plugins --base-url https://api.example.com/v1/plugins/artifacts --out ./dist-feed/catalog.json --policy-file ./feed-policies.json</code></pre></div>
+    <h3>7.1 动作风险等级、<code>approvalFields</code> 与 <code>previewDiff</code> 新契约</h3>
+    <ul>
+      <li><strong>三级风险标注（<code>riskLevel</code>）</strong>：在 <code>service.actions[]</code> 中声明 <code>riskLevel?: 'low' | 'medium' | 'high'</code>（未声明默认 <code>'medium'</code>）。运行期合并动作声明与 <code>previewDiff.riskLevel</code> 取较高者（<code>high &gt; medium &gt; low</code>）；<code>high</code> 风险在普通模式下<strong>不可会话记住</strong>，在 UI 显式点击时亦须二次确认。</li>
+      <li><strong>清单级静态人话字段（<code>service.actions[].approvalFields[]</code> · SDK 3.2.3+）</strong>：最多声明 <strong>8</strong> 项（仅 <code>sideEffect: 'write'</code> 允许），通过 <code>{ field, label, valueLabels?, unit? }</code> 声明入参顶层字段的人话名与枚举值映射表（最多 32 项）。即便单次调用未拼装完整 <code>previewDiff</code>，审批主视图也能稳定呈现人类可读文案。</li>
+      <li><strong><code>dryRun</code> 与运行期结构化 <code>previewDiff</code>（<code>BusinessApprovalDiff</code>）</strong>：写动作支持 <code>dryRun: true</code> 预演并在入参附带 <code>previewDiff</code>（<code>changes[]</code> 上限 24 条）：
+        <ul>
+          <li>每条变更项支持 <code>beforeLabel</code> / <code>afterLabel</code> 或 <code>{ value, label }</code> 对象结构，主视图优先显示人话文案，原始机器码放入悬停提示与技术详情；</li>
+          <li>新增可选 <strong><code>displayFields[]</code></strong>（上限 8 项，<code>{ field?, label, value?, valueLabel?, unit? }</code>），用于显式声明「审批结论」「备注说明」等主视图人话摘要字段（支持较长多行文本）。</li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="code"><pre><code>// 1. plugin.json 中声明 riskLevel 与 SDK 3.2.3 approvalFields[]
+{
+  "name": "purchase.approve",
+  "title": "审批采购申请",
+  "sideEffect": "write",
+  "riskLevel": "high",
+  "invalidatesTags": ["purchase_requests"],
+  "approvalFields": [
+    {
+      "field": "decision",
+      "label": "审批结论",
+      "valueLabels": { "APPROVE": "同意采购", "REJECT": "驳回申请" }
+    },
+    { "field": "amount", "label": "申请金额", "unit": "元" },
+    { "field": "comment", "label": "审批备注" }
+  ]
+}
+
+// 2. 运行期入参附带 previewDiff（支持 beforeLabel/afterLabel、{ value, label } 与 displayFields）
+{
+  "requestId": "REQ-2026-088",
+  "decision": "APPROVE",
+  "dryRun": false,
+  "previewDiff": {
+    "riskLevel": "high",
+    "impactCount": 1,
+    "targetSummary": "采购单 #REQ-2026-088（办公耗材补采）",
+    "changes": [
+      {
+        "field": "status",
+        "label": "单据状态",
+        "before": { "value": "PENDING_APPROVAL", "label": "待审批" },
+        "after": { "value": "APPROVED", "label": "已确认采购" }
+      },
+      {
+        "field": "budgetUsed",
+        "label": "部门已用预算",
+        "before": 12000,
+        "after": 14400,
+        "beforeLabel": "¥12,000",
+        "afterLabel": "¥14,400",
+        "unit": "元"
+      }
+    ],
+    "displayFields": [
+      { "field": "comment", "label": "审批备注", "valueLabel": "预算内常规补采，同意放行" }
+    ]
+  }
+}</code></pre></div>
+
+    <h3>7.2 统一零分叉写权限裁决模型</h3>
+    <p>客户端主进程与渲染层共享唯一纯函数裁决引擎（<code>evaluateWriteApprovalDecision</code>），覆盖三态模式（<code>readonly</code> / <code>normal</code> / <code>full_access</code>），严格按以下 <strong>7 级无分叉优先级</strong>裁决：</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>优先级</th><th>命中条件</th><th>裁决结果</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>宿主内部调用或显式宿主旁路</td><td><code>allow</code></td><td>仅限宿主受控内部链路（<code>host_internal</code>）</td></tr>
+        <tr><td>2</td><td>命中有效 <code>PreauthorizedWriteGrant</code> 预授权信封</td><td><code>allow</code></td><td>规则中心 / SOP / SOP 绑定任务在配额与参数红线内 0 弹窗执行</td></tr>
+        <tr><td>3</td><td><code>readonly</code>（只读模式）且非自动化来源</td><td><code>deny</code></td><td>硬阻断任何写操作（<code>readonly_blocked</code>）</td></tr>
+        <tr><td>4</td><td><code>full_access</code>（完全访问模式）</td><td><code>allow</code></td><td>个人版完全访问下不限风险等级（<code>low/medium/high</code>）直接放行，零拦截</td></tr>
+        <tr><td>5</td><td>企业部署 <code>permissionPolicy: 'trusted-full-access'</code> 信任插件</td><td><code>allow</code></td><td>受控企业配置放行，业务权限交由插件对接既有 OA/业务系统校验</td></tr>
+        <tr><td>6</td><td>UI 显式点击（<code>directAction</code> / 插件页面按钮）</td><td>非 <code>high</code> 放行 / <code>high</code> 弹窗</td><td>兼顾操作流畅度与高风险二次确认</td></tr>
+        <tr><td>7</td><td><code>normal</code> 普通模式（或未命中信封的自动化）</td><td><code>ask_user</code></td><td>非 <code>high</code> 且命中会话记住规则可放行，<code>high</code> 始终弹窗且不可会话记住</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="errors-ledger">7.3 四态写台账（<code>LEDGER_STATUS</code>）与 10 类标准化错误码</h3>
+    <p>所有外部不可逆写动作必须支持 <code>idempotencyKey</code>，并在插件隔离库 <code>plugin.sqlite</code> 中严格落盘四态写台账（导出自 <code>@ibase/plugin-sdk/runtime</code> 的 <code>LEDGER_STATUS</code>）：</p>
+    <ul>
+      <li><strong><code>not_sent</code></strong>：本地已落账并锁住幂等键，尚未发出外部请求，可安全发起。</li>
+      <li><strong><code>uncertain</code></strong>：请求已发但遇超时/断网/进程中断，上游状态未知。<strong>严禁自动重放</strong>，必须先调用只读回查接口对账或升级人工复核。</li>
+      <li><strong><code>succeeded</code></strong>：上游明确成功或经回查证实已生效；幂等命中直接返回已成功结果。</li>
+      <li><strong><code>rejected</code></strong>：参数未过、审批拒绝或上游明确业务拒绝（无副作用）；修正后可用新幂等键重提。</li>
+    </ul>
+    <p>所有对外动作必须返回标准 <code>PluginControlResult&lt;T&gt;</code> 信封（<code>okEnvelope</code> / <code>errEnvelope</code>），严禁失败时伪造空成功 <code>ok: true</code>，顶层 <code>error.code</code> 严格收敛为 <strong>10 类</strong>（细分原因放入 <code>error.subCode</code>）：</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>分类</th><th>标准错误码 (<code>error.code</code>)</th><th>默认 <code>retryable</code></th><th>宿主 / Agent 强制联动</th></tr></thead>
+      <tbody>
+        <tr><td><strong>硬熔断</strong></td><td><code>AUTH_EXPIRED</code>、<code>CAPTCHA_REQUIRED</code></td><td><strong><code>false</code></strong></td><td>标记连接过期或立即停止，暂停关联自动化并通知人工，严禁循环重试</td></tr>
+        <tr><td><strong>可退避重试</strong></td><td><code>RATE_LIMITED</code>、<code>TIMEOUT</code>、<code>UPSTREAM_ERROR</code></td><td><code>true</code></td><td>读动作按退避冷却重试；<strong>写动作遇 <code>TIMEOUT</code> 必须落 <code>uncertain</code> 先回查</strong></td></tr>
+        <tr><td><strong>不可重试业务错误</strong></td><td><code>PERMISSION_DENIED</code>、<code>INVALID_PARAMS</code>、<code>NOT_FOUND</code>、<code>CONFLICT</code>、<code>NOT_CONFIGURED</code></td><td><code>false</code></td><td>不重试；明确引导检查授权、修正参数、核对台账或完成插件配置</td></tr>
+      </tbody>
+    </table></div>
+
+    <!-- ==================================================================== -->
+    <h2 id="cards-creator">8. 对话内富交互业务卡片（<code>ibase-card</code>）与创作模式</h2>
+    <h3>8.1 6 类声明式业务卡片、<code>datasetRef</code> 与 <code>directAction</code></h3>
+    <p>在 AI 助手回复中使用 <code>```ibase-card</code>（兼容 <code>business-card</code>）围栏输出合法 JSON（上限 2 MiB），客户端即直接渲染为可筛选、可多选、可交互的原生业务组件（外链仅限 <code>http://</code>/<code>https://</code>，敏感键自动剥离）：</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th><code>kind</code></th><th>上限与核心能力</th><th>典型用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>kpi</code></td><td>≤ 12 指标、≤ 8 按钮；支持 <code>delta</code> 与 4 种 <code>tone</code></td><td>经营概览、巡检汇总与一键下钻</td></tr>
+        <tr><td><code>table</code></td><td>≤ 16 列、≤ 1000 行、10 种列格式（<code>text/number/currency/percent/badge/tags/boolean/date/progress/link</code>）、搜索/排序/多维筛选/分页/行展开/跨页多选</td><td>低库存明细、待审单据表与批量处置</td></tr>
+        <tr><td><code>form</code></td><td>≤ 24 字段，支持 <code>text/number/select/textarea/date/toggle</code></td><td>参数补录、预算调整与人工填报</td></tr>
+        <tr><td><code>playbook</code></td><td>≤ 32 步（<code>action/dataset/llm/approval</code>），6 种步骤状态</td><td>多步骤排障或处置计划可视化推进</td></tr>
+        <tr><td><code>detail</code></td><td>≤ 16 分组，每组 ≤ 48 项，附状态徽章与动作区</td><td>单笔工单/合同/订单全貌核验</td></tr>
+        <tr><td><code>list</code></td><td>≤ 1000 项，支持搜索、按状态筛选、分页与跨页批量动作</td><td>待办审批流、异常事件卡片清单</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>数据集直读（<code>datasetRef</code>，零幻觉渲染）</strong>：<code>table</code> 与 <code>list</code> 可直接绑定上一步落盘的 <code>datasetRef</code>（<code>r_&lt;sha256&gt;</code>）与可选 <code>datasetLimit</code>（默认 500，范围 1–1000），客户端直读本地缓存并接入筛选、排序与跨页多选，无需让模型逐行复述数据；<code>list</code> 支持 <code>datasetFieldMap</code> 映射嵌套源字段。</li>
+      <li><strong>确定性直调（<code>directAction</code>，零模型往返）</strong>：卡片按钮、行动作与批量动作可声明 <code>directAction: { pluginId, action, connectionId?, paramsTemplate?, confirmHint? }</code>，直接调用插件动作而无需再绕大模型往返。<code>paramsTemplate</code> 整串精确匹配（如 <code>"{{selectedIds}}"</code> / <code>"{{selectedCount}}"</code>）保留强类型数组/数字/布尔值，内嵌拼接按字符串插值；若目标为写动作，宿主仍自动弹出独占审批卡。</li>
+    </ul>
+
+    <div class="code"><pre><code>{
+  "kind": "table",
+  "title": "待放行单据（直读本地缓存 + 确定性直调）",
+  "datasetRef": "r_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "datasetLimit": 500,
+  "rowKey": "orderId",
+  "selectable": true,
+  "searchable": true,
+  "columns": [
+    { "key": "orderId", "label": "单号", "format": "text" },
+    { "key": "amount", "label": "金额", "align": "right", "format": "currency", "currencySymbol": "¥" },
+    { "key": "status", "label": "状态", "format": "badge", "filterable": true }
+  ],
+  "batchActions": [
+    {
+      "label": "批量放行",
+      "tone": "primary",
+      "requireSelection": true,
+      "directAction": {
+        "pluginId": "demo.erp",
+        "action": "orders.batchRelease",
+        "paramsTemplate": { "orderIds": "{{selectedIds}}", "count": "{{selectedCount}}" },
+        "confirmHint": "将对勾选单据发起写审批确认"
+      }
+    }
+  ]
+}</code></pre></div>
+
+    <h3>8.2 浏览器探索探针与 Creator Mode（创作工坊）</h3>
+    <p>面向企业内部既有网页系统或快速定制插件，客户端提供「插件中心 → 创作工坊」「内置浏览器雷达面板」「内置 <code>creator</code> 角色」三处解耦入口，共享持久化目录 <code>&lt;userData&gt;/studio-plugins/&lt;pluginId&gt;/</code>：</p>
+    <ul>
+      <li><strong>浏览器探索探针（Discovery Probe）</strong>：仅记录脱敏后的请求结构、Header 名称与紧凑 Schema，严禁落盘 Cookie/Token/业务明文。</li>
+      <li><strong>五动词闭环与双门禁原子落盘</strong>：契约自省（<code>ibase_studio_inspect</code>）→ 生成/修改（<code>ibase_studio_apply</code>，强 <code>confirm: true</code> 门控）→ 临时暂存区双门禁预检（<code>node --check</code> 透传 <code>ELECTRON_RUN_AS_NODE=1</code> + <code>checkOfficialPluginRelease</code>）→ 落盘不可变快照（<code>rev-1</code>…最多保留 20 版）并 350ms 热激活 → 立即调用 <code>ibase_plugin_invoke</code> 实测验收或一键回滚。</li>
+    </ul>
+    <div class="callout info">
+      <strong>Creator Mode 硬性工程纪律</strong>：先通过 <code>ibase_studio_inspect</code> 核对真实运行期契约；<strong>首个交付物必须是直接热挂载进客户端的最小可运行真实插件</strong>（响应真实只读动作并渲染合法 CSP UI），<strong>严禁搭建脱离宿主的 Mock 假预览 HTML 壳子</strong>；发现缺陷一律在同插件目录内原地修订并实测闭环，最终可一键导出标准 <code>.zip</code> 安装包。
+    </div>
+
+    <!-- ==================================================================== -->
+    <h2 id="ui-csp">9. 统一消息中心、UI 严格 CSP 与调度组件</h2>
+    <h3 id="message-hub">9.1 统一消息中心（<code>ctx.messages.publish</code>）与外部通道 SPI</h3>
+    <p>客户端严格区分「事件面向机器（Signals）」与「消息面向人（MessageHub）」。业务插件在 <code>contributes.messageTopics[]</code>（上限 32 个）声明主题后，通过 <code>ctx.messages.publish(...)</code> 发布结构化通知（支持 <code>topic</code>、<code>kind: 'notice' | 'actionable'</code>、<code>bodyMarkdown</code>、<code>evidence[]</code>、<code>dedupeKey</code> 折叠去重与安全动作 <code>openPage</code> / <code>openDockTab</code> / <code>askAi</code>；旧 <code>ctx.notify</code> 作为轻量单行别名保持兼容）：</p>
+    <ul>
+      <li><strong>按需 <code>askAi</code> 与宿主规则完整性守护（0 后台静默 Token）</strong>：插件升级、动态元数据 <code>revision</code> 变更、动作契约漂移或规则连续失败 ≥ 3 次时，宿主内置守护自动安全暂停规则并推送带 <code>askAi</code> 按钮的修复待办，由用户按需点击唤起唯一「AI 助手」现场诊断修复，绝不静默消耗后台 Token。</li>
+      <li><strong>外部通道插件 SPI（<code>contributes.messageChannels[]</code>，上限 4 个）</strong>：外部 IM / 邮件 / Webhook 通道插件只需声明 <code>listEndpointsAction</code>、<code>deliverAction</code> 与可选 <code>updateDeliveryAction</code>（用于在桌面或移动端处理完待办/审批后原地刷新已发卡片）。推送级别、按插件/主题路由与免打扰时段一律由宿主「消息中心 → 推送设置」统一托管，插件无需重复造轮子。</li>
+    </ul>
+
+    <h3>9.2 UI 严格 CSP、<code>--ib-*</code> 语义 Token 与 <code>&lt;ibase-schedule-picker&gt;</code></h3>
+    <ul>
+      <li><strong>前端技术栈与构建约束</strong>：多 Tab 业务工作台统一使用 <strong>React 19 + TypeScript + Vite</strong> 构建到 <code>dist/ui/</code>，配置 <code>base: './'</code>、<code>build.assetsInlineLimit: 0</code>、<code>build.modulePreload: false</code>、<code>build.sourcemap: false</code>，JSX 严禁 <code>style={{ ... }}</code>；通过 <code>window.ibasePlugin</code> 预加载桥通信。</li>
+      <li><strong>严格 CSP 红线</strong>：HTML 中严禁内联 <code>&lt;script&gt;</code>、严禁 <code>&lt;style&gt;</code>、严禁 <code>on*=</code> 事件属性、严禁 <code>style="..."</code> 内联样式、严禁外链 CDN 脚本与样式；远端公网无鉴权图片走宿主防 SSRF 代理 <code>ibase-plugin://&lt;pluginId&gt;/_proxy/img?url=...</code>，内网或需鉴权图片由 <code>ui-only</code> 动作校验 MIME 后返回 <code>data:image/...;base64,...</code>。</li>
+      <li><strong>宿主主题、双语与宽屏流式布局</strong>：每个入口 HTML 必须引入同源 <code>/_host/kit.css</code> 与 <code>/_host/i18n.js</code>（配套 <code>@ibase/plugin-sdk/i18n</code>）。CSS 中<strong>严禁硬编码任何 hex / rgb / rgba / hsl 色值</strong>，一律使用 <code>--ib-*</code> 语义 Token 并保持根容器透明以响应明/暗主题；数据表与工作台页面采用 <code>width: 100%</code> 流式宽屏自适应，不锁死窄居中容器。</li>
+      <li><strong>全局输入框槽位红线（<code>composer.toolbar</code>）</strong>：仅限跨工作区通用输入增强插件使用且单插件上限 1 个图标（支持 <code>defaultVisible: false</code>）；垂直业务套件严禁占用，高频指令应注册为 <code>prompts/*.md</code> 斜杠命令。</li>
+      <li><strong>统一调度组件 <code>&lt;ibase-schedule-picker&gt;</code></strong>：凡涉及定时或周期配置，必须引入同源 <code>/_host/controls.js</code> 复用宿主零依赖 Web Component <code>&lt;ibase-schedule-picker&gt;</code>（自动同步明暗主题与简洁/专业双态），禁止插件内自写 Cron 表单。</li>
+    </ul>
+
+    <!-- ==================================================================== -->
+    <h2 id="cli-feed">10. CLI 门禁、契约单测与私有插件源发布</h2>
+    <h3>10.1 <code>@ibase/plugin-sdk@3.2.3</code> 导出与离线契约单测套件</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>导出路径</th><th>核心职责与断言能力</th></tr></thead>
+      <tbody>
+        <tr><td><code>@ibase/plugin-sdk/runtime</code></td><td>零依赖运行期助手：10 类错误码、<code>LEDGER_STATUS</code> 四态写台账、<code>okEnvelope</code> / <code>errEnvelope</code>、<code>normalizePagination</code>、Schema 校验</td></tr>
+        <tr><td><code>@ibase/plugin-sdk/testing</code></td><td>纯 Node 24 离线测试底座：<code>createMemorySqliteDb</code>、<code>createRouteFetchMock</code>、<code>evaluateTriStateStandalone</code>、<code>invokeActionWithContract</code>、<code>createPluginServiceContext</code> 及 5 大契约断言（<code>assertRuleCenterContract</code>、<code>assertSopProviderContract</code>、<code>assertMessageChannelContract</code>、<code>assertModelProviderContract</code>、<code>assertMcpServerManifestContract</code> + <code>createMockMcpHttpServer</code>）</td></tr>
+        <tr><td><code>@ibase/plugin-sdk/swr</code></td><td>低频字典/健康态轻量 SWR 协调器（须遵守第 5.3 节 4 条禁用红线）</td></tr>
+        <tr><td><code>@ibase/plugin-sdk/i18n</code></td><td>桥接宿主 <code>/_host/i18n.js</code> 的双语与插值助手</td></tr>
+        <tr><td><code>@ibase/plugin-sdk/schema/plugin.schema.json</code></td><td>Spec v3.2（兼容 v2.2–v3.1）完整 JSON Schema（含 <code>approvalFields</code>、<code>sopTemplates</code>、<code>sopProvider</code>、<code>messageChannels</code>、<code>cacheTtlMs</code>）</td></tr>
+        <tr><td><code>@ibase/plugin-sdk/contracts/manifest-conformance-fixtures.json</code></td><td>宿主、CLI 与插件仓共享的规范一致性测试夹具（SSOT）</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>10.2 打包校验、私有源 <code>feed-policies.json</code> 与质量认证分级</h3>
+    <div class="code"><pre><code># 1. 全量静态与一致性门禁（校验清单、approvalFields、SOP 模板、connectors、LF 换行、纯净度与密钥扫描）
+npx ibase-plugin validate ./plugins/my-biz-suite
+
+# 2. 打包确定性发布 ZIP（纯 Node 24 ZIP_STORED，跨平台 SHA-256 稳定一致）
+npx ibase-plugin pack ./plugins/my-biz-suite --out ./dist-feed/my-biz-suite-1.0.0.zip
+
+# 3. 生成私有插件源 catalog.json 与制品目录（结合 feed-policies.json 分级推送策略）
+npx ibase-plugin build-feed --dir ./plugins \
+  --base-url https://api.example.com/v1/plugins/artifacts \
+  --out ./dist-feed/catalog.json --policy-file ./feed-policies.json</code></pre></div>
+
+    <div class="tbl-wrap"><table>
+      <thead><tr><th><code>feed-policies.json</code> 策略</th><th>客户端运行期行为</th><th>适用场景</th></tr></thead>
+      <tbody>
+        <tr><td><code>optional</code></td><td>扩展中心静默提示有新版，不打扰当前工作流</td><td>非关键 UI 优化、小幅文案调整</td></tr>
+        <tr><td><code>recommended</code></td><td>顶部展示柔和升级提示横幅与角标，支持一键更新或稍后提醒</td><td>常规功能迭代、体验与性能提升</td></tr>
+        <tr><td><code>required</code></td><td>常驻红色强更横幅，新触发动作被宿主拦截（<code>IBASE_PLUGIN_UPDATE_REQUIRED</code>），在途任务安全结束</td><td>接口破坏性变更、高危缺陷或风控/合规紧急修复</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong><code>minSupportedVersion</code> 底线机制与 SemVer 纪律</strong>：同一 <code>pluginId + version</code> 发布后禁止原地覆盖；当客户端本地插件版本低于 <code>minSupportedVersion</code> 时，无论 <code>updatePolicy</code> 为何值均自动升级为强制更新；依赖宿主新能力时须声明 <code>compatibility.minHostVersion</code>。</li>
+      <li><strong>插件生态三级质量认证</strong>：<strong>L1 · 可装</strong>（通过 <code>validate</code> 且完整声明 <code>sideEffect</code>/<code>riskLevel</code>/<code>inputSchema</code>）→ <strong>L2 · 可用</strong>（通过离线契约单测与冒烟，写动作具备 <code>previewDiff</code>/<code>approvalFields</code> 与四态写台账）→ <strong>L3 · 可托管</strong>（具备黄金用例回归与 SOP 影子试跑达标，可开启预授权无人值守托管）。</li>
+    </ul>
   </main>
 
   <aside class="docs-toc" aria-label="本页目录">
-    <h4>On this page</h4>
-    <a href="#quickstart">1. 快速开始与热重载</a>
-    <a href="#architecture">2. 客户端架构与隔离存储</a>
-    <a href="#templates">3. 5 类插件形态脚手架</a>
-    <a href="#spec-v24">4. Spec v2.4 清单契约</a>
-    <a href="#mcp-federation">5. 外部 MCP 联邦接入</a>
-    <a href="#model-providers">6. 模型供应商与角色清单</a>
-    <a href="#sdk-swr">7. SDK 与 SWR 边界</a>
-    <a href="#errors-ledger">8. 错误码与四态台账</a>
-    <a href="#ui-csp">9. UI 与严格 CSP 规范</a>
-    <a href="#cli-feed">10. CLI 门禁与私有源</a>
+    <h4>本页目录</h4>
+    <a href="#quickstart" class="active">1. 快速开始与热重载</a>
+    <a href="#architecture">2. 架构、边界与北极星</a>
+    <a href="#templates">3. 5 类形态与工程规范</a>
+    <a href="#spec-v32">4. 清单与 20 元工具总线</a>
+    <a href="#dataset-cache">5. 数据集缓存与二次聚合</a>
+    <a href="#rule-center-sop">6. 规则中心与 SOP 内核</a>
+    <a href="#write-approval">7. 写安全、人话审批与台账</a>
+    <a href="#cards-creator">8. 业务卡片与创作模式</a>
+    <a href="#ui-csp">9. 消息中心、UI CSP 与调度</a>
+    <a href="#cli-feed">10. CLI 门禁与私有源发布</a>
   </aside>
 </div>
 
 <footer><div class="wrap foot-row">
-  <span>Ibase Platform · Spec v2.4 Documentation</span>
+  <span>Ibase Platform · Spec v3.2 Documentation · @ibase/plugin-sdk@3.2.3</span>
   <div class="foot-links">
     <a href="./index.html">返回首页</a>
     <a href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer">eric-xdp/ibase-community</a>
   </div>
 </div></footer>
 
+<script src="./assets/downloads.js"></script>
 <script src="./assets/site.js"></script>
 </body>
 </html>

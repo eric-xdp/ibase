@@ -4,19 +4,24 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#090a0f" />
-  <title>Ibase — 本机优先的通用 AI 桌面工作台与开放插件平台</title>
-  <meta name="description" content="把智能对话助手、交互式数据看板、多账号隔离浏览器与可插拔业务套件融于一身的桌面工作台。小白三分钟上手，企业放心落地。" />
+  <meta name="theme-color" content="#020308" />
+  <title>Ibase · 让每一家企业，都拥有一套会自己运转的业务系统</title>
+  <meta name="description" content="Ibase 把你已有的 OA、ERP 和业务后台接上 AI：先帮你看数、帮你办事，再学会你的做法，最后按你定的规矩自己运转。" />
   <script>
   (() => {
+    document.documentElement.classList.add("js");
     let mode = "dark";
     try { mode = localStorage.getItem("ibase-docs-theme") || "dark"; } catch {}
+    try {
+      const qp = new URLSearchParams(location.search).get("theme");
+      if (qp === "light" || qp === "dark" || qp === "system") { mode = qp; }
+    } catch {}
     const q = matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
       const t = mode === "system" ? (q.matches ? "dark" : "light") : mode;
       document.documentElement.dataset.theme = t;
       const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.content = t === "dark" ? "#090a0f" : "#f8f9fc";
+      if (m) m.content = t === "dark" ? "#020308" : "#f7f8fc";
     };
     q.addEventListener("change", () => mode === "system" && apply());
     window.setTheme = (m) => { mode = m; try { localStorage.setItem("ibase-docs-theme", m); } catch {} apply(); };
@@ -24,28 +29,42 @@
     apply();
   })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="./assets/site.css" />
 </head>
-<body>
+<body class="page-home">
 
+<!-- Top Navigation -->
 <nav id="nav"><div class="wrap">
   <a class="brand" href="./index.html">
     <img src="./assets/logo.svg" width="24" height="24" alt="Ibase" />
     <span>Ibase</span>
-    <span class="brand-badge">v2.4</span>
   </a>
   <div class="links">
-    <a href="./index.html" aria-current="page">产品概览</a>
-    <a href="#preview">应用实景</a>
-    <a href="#interaction">交互与差异</a>
+    <a href="#journey">愿景</a>
+    <a href="#bento">能力</a>
+    <a href="#preview">实景</a>
+    <a href="#download-guide">下载</a>
     <a href="./docs.html">开发文档 Docs</a>
   </div>
   <div class="nav-actions">
+    <div class="dl-split dl-split--nav" data-dl>
+      <a class="dl-main" href="#download-guide" aria-label="下载客户端（查看下载指南）">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M2.75 13.25h10.5"/></svg>
+        <span class="dl-main-text">下载</span>
+      </a>
+      <button class="dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="选择下载平台">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+      </button>
+      <div class="dl-menu" id="dl-menu-nav" role="menu" aria-label="选择下载平台" hidden></div>
+    </div>
     <button class="search-pill" type="button" aria-label="检索文档">
       <span>检索文档...</span>
       <span class="kbd">⌘K</span>
     </button>
-    <a class="icon-btn" href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer" aria-label="ibase-community" title="GitHub: eric-xdp/ibase-community">
+    <a class="icon-btn" href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer" aria-label="GitHub 社区仓库" title="GitHub: eric-xdp/ibase-community">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
     </a>
     <button class="icon-btn theme" type="button" aria-label="切换主题">
@@ -60,499 +79,754 @@
   </div>
 </div></nav>
 
-<section class="hero-shell">
-  <div class="hero-canvas-wrap">
-    <canvas id="hero-graph" aria-hidden="true"></canvas>
-
-    <!-- Dynamic floating card: auto-cycles across nodes and glides to hovered node -->
-    <div class="node-popover" id="node-popover" aria-live="polite">
-      <div class="hud-head">
-        <span class="hud-label" id="pop-tag">核心中枢</span>
-        <span class="hud-hint" id="pop-step">1 / 7</span>
-      </div>
-      <div class="hud-title" id="pop-title">Ibase 工作台</div>
-      <p class="hud-desc" id="pop-desc">桌面端本地优先 AI 工作台，把对话助手、图表看板、多账号浏览与业务插件融为一体。</p>
-    </div>
-
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <div class="hero-pill">
-          <span class="pulse-dot"></span>
-          <span>Windows 本机优先 · 通用 AI 桌面工作台</span>
-        </div>
-        <h1>一个桌面工作台，<br /><span class="gradient-text">让 AI 真正接手日常业务</span></h1>
-        <p class="hero-lede">
-          把对话助手、交互式业务看板、多账号隔离浏览器与行业插件融于一身。
-          不懂代码的小白三分钟上手，企业团队按需控权、放心交付真实业务。
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="#preview">查看应用实景</a>
-          <a class="btn btn-ghost" href="./docs.html">阅读开发与接入规范</a>
-        </div>
-        <div class="cmd-bar">
-          <div class="cmd-tabs" role="tablist">
-            <button class="cmd-tab active" type="button" data-cmd="npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite">创建插件项目</button>
-            <button class="cmd-tab" type="button" data-cmd="Ibase.exe --dev-plugin &quot;D:\work\my-suite&quot;">客户端实时调试</button>
-            <button class="cmd-tab" type="button" data-cmd="ibase-plugin validate ./my-suite && ibase-plugin pack ./my-suite">校验与打包发布</button>
-          </div>
-          <div class="cmd-body">
-            <code id="hero-cmd-code">npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite</code>
-            <button class="cmd-copy" id="hero-cmd-copy" type="button">复制</button>
-          </div>
-        </div>
-      </div>
-
-      <div aria-hidden="true"></div>
+<!-- 1. Cinematic Hero with Volumetric Diagonal Beam & Rising Desktop Window -->
+<header class="hero" id="hero-stage">
+  <div class="hero-atmosphere" aria-hidden="true">
+    <canvas id="hero-cosmos"></canvas>
+    <div class="hero-beam-wrap">
+      <div class="hero-beam"></div>
+      <div class="hero-beam--sharp"></div>
+      <div class="hero-beam--secondary"></div>
     </div>
   </div>
-</section>
 
-<!-- Real Application Showcase using User's Latest Screenshot -->
-<section class="section" id="preview">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">应用实景一览</p>
-      <h2>问一句业务问题，直接交付可视化经营看板。</h2>
-      <p>告别满屏纯文字回复与反复导表。在 Ibase 里，AI 会直接对接你的业务数据，在对话中实时渲染出清晰可交互的图表与核心指标。</p>
+    <div class="hero-inner">
+      <h1 class="hero-title">
+        <span class="hero-line">让每一家企业，都拥有一套</span>
+        <span class="hero-line"><em>会自己运转</em>的业务系统。</span>
+      </h1>
+      <p class="hero-lede">
+        Ibase 把你已有的 OA、ERP 和业务后台接上 AI：先帮你看数、帮你办事，再学会你的做法，最后按你定的规矩自己运转。
+      </p>
+      <div class="hero-cta">
+        <div class="dl-split dl-split--sculpt" data-dl>
+          <a class="dl-main" href="#download-guide">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M2.75 13.25h10.5"/></svg>
+            <span class="dl-main-text">下载客户端</span>
+          </a>
+          <button class="dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="选择下载平台">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+          </button>
+          <div class="dl-menu" id="dl-menu-hero" role="menu" aria-label="选择下载平台" hidden></div>
+        </div>
+        <a class="btn-sculpt-ghost" href="#journey">看它如何运转</a>
+      </div>
     </div>
 
-    <div class="app-showcase">
-      <div class="app-mock" role="img" aria-label="Ibase 桌面工作台实景展示：左侧多工作区切换，右侧对话直接生成经营指标卡、每日销售额与订单量趋势图、订单状态环形图">
-        <aside class="m-side">
-          <div class="m-side-top">
-            <div class="m-brand">
-              <img src="./assets/logo.svg" width="18" height="18" alt="" />
-              <span>Ibase</span>
-            </div>
-            <span style="color:var(--m-muted);font-size:13px;">◧</span>
+    <!-- Glowing Desktop Client Real-Shot Window -->
+    <div class="hero-window-stage" id="preview">
+      <div class="hero-flare" aria-hidden="true"></div>
+      <div class="hero-window">
+        <div class="hero-win-bar">
+          <div class="hero-win-brand">
+            <span class="hero-win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Ibase 桌面工作台</span>
           </div>
-          <div class="m-nav">
-            <div class="m-nav-item">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 3.5h11v7.5H6l-3.5 2.5V3.5z"/></svg>
-              <span>开始</span>
-            </div>
-            <div class="m-nav-item">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>
-              <span>工作台</span>
-            </div>
-            <div class="m-nav-item">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M5 1.8v2.4M11 1.8v2.4M2.5 6.5h11"/></svg>
-              <span>任务</span>
-            </div>
-            <div class="m-nav-item">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6.5 2.5h3v2.2a1.3 1.3 0 1 1 0 2.6v2.2h-7V7.3a1.3 1.3 0 1 0 0-2.6V2.5h4z"/></svg>
-              <span>扩展插件</span>
-            </div>
+          <div class="hero-scene-tabs" role="tablist" aria-label="切换客户端实景画面">
+            <button class="hero-scene-tab is-active" type="button" role="tab" aria-selected="true" data-scene="approval">采购审批待办</button>
+            <button class="hero-scene-tab" type="button" role="tab" aria-selected="false" data-scene="sop">SOP 自动化方案</button>
+            <button class="hero-scene-tab" type="button" role="tab" aria-selected="false" data-scene="stock">低库存巡检日报</button>
           </div>
-          <div class="m-side-div"></div>
-          <div class="m-sec-head">
-            <span>工作区项目 (5)</span>
-            <span>+</span>
+          <span class="hero-win-hint">点击画面查看大图</span>
+        </div>
+
+        <div class="hero-win-body">
+          <div class="hero-scene-panel is-active" data-scene-panel="approval">
+            <a class="theme-dark" href="./assets/shots/approval-inbox-dark@2x.webp" data-lightbox aria-label="查看大图：Ibase 采购审批待办实景（深色）">
+              <img src="./assets/shots/approval-inbox-dark.webp" srcset="./assets/shots/approval-inbox-dark.webp 1440w, ./assets/shots/approval-inbox-dark@2x.webp 2880w" sizes="(max-width: 1120px) 94vw, 1080px" width="1440" height="900" alt="Ibase 对话里的采购审批待办：按金额分档、标出超时单据、支持批量勾选" />
+            </a>
+            <a class="theme-light" href="./assets/shots/approval-inbox-light@2x.webp" data-lightbox aria-label="查看大图：Ibase 采购审批待办实景（浅色）">
+              <img src="./assets/shots/approval-inbox-light.webp" srcset="./assets/shots/approval-inbox-light.webp 1440w, ./assets/shots/approval-inbox-light@2x.webp 2880w" sizes="(max-width: 1120px) 94vw, 1080px" width="1440" height="900" alt="Ibase 对话里的采购审批待办：按金额分档、标出超时单据、支持批量勾选" />
+            </a>
           </div>
-          <div class="m-ws-list">
-            <div class="m-ws active"><span class="m-ws-chev">›</span><span class="m-ws-badge rose">DS</span><span class="m-ws-name">demo-shop-ops</span><span class="m-ws-cnt">7</span></div>
-            <div class="m-ws"><span class="m-ws-chev">›</span><span class="m-ws-badge slate">DE</span><span class="m-ws-name">demo-erp-sync</span><span class="m-ws-cnt">2</span></div>
-            <div class="m-ws"><span class="m-ws-chev">›</span><span class="m-ws-badge rose">IW</span><span class="m-ws-name">ibase-workspace</span><span class="m-ws-cnt">8</span></div>
-            <div class="m-ws"><span class="m-ws-chev">›</span><span class="m-ws-badge rose">IW</span><span class="m-ws-name">ibase-workspace</span><span class="m-ws-cnt">1</span></div>
-            <div class="m-ws"><span class="m-ws-chev">›</span><span class="m-ws-badge amber">EK</span><span class="m-ws-name">enterprise-kb</span><span class="m-ws-cnt">9</span></div>
+          <div class="hero-scene-panel" data-scene-panel="sop">
+            <a class="theme-dark" href="./assets/shots/sop-blueprint-dark@2x.webp" data-lightbox aria-label="查看大图：Ibase 采购分级审批 SOP 自动化方案（深色）">
+              <img src="./assets/shots/sop-blueprint-dark.webp" srcset="./assets/shots/sop-blueprint-dark.webp 1440w, ./assets/shots/sop-blueprint-dark@2x.webp 2880w" sizes="(max-width: 1120px) 94vw, 1080px" width="1440" height="900" loading="lazy" decoding="async" alt="Ibase 采购分级审批自动化方案：金额门槛、超时催办等参数与三步流程" />
+            </a>
+            <a class="theme-light" href="./assets/shots/sop-blueprint-light@2x.webp" data-lightbox aria-label="查看大图：Ibase 采购分级审批 SOP 自动化方案（浅色）">
+              <img src="./assets/shots/sop-blueprint-light.webp" srcset="./assets/shots/sop-blueprint-light.webp 1440w, ./assets/shots/sop-blueprint-light@2x.webp 2880w" sizes="(max-width: 1120px) 94vw, 1080px" width="1440" height="900" loading="lazy" decoding="async" alt="Ibase 采购分级审批自动化方案：金额门槛、超时催办等参数与三步流程" />
+            </a>
           </div>
-          <div class="m-side-foot">
-            <span>⚙</span><span>设置</span>
-          </div>
-        </aside>
-
-        <div class="m-main">
-          <div class="m-topbar">
-            <div class="m-top-left">
-              <span class="m-top-query">demo-shop-ops / 帮我读取当前聚水潭管理了哪些店铺？哪些店铺的数据比较好？</span>
-              <span class="m-status-dot">就绪</span>
-              <span style="color:var(--m-muted);">+ 新任务</span>
-            </div>
-            <div class="m-top-right">
-              <span>—</span><span>□</span><span>×</span>
-            </div>
-          </div>
-
-          <div class="m-content">
-            <div class="m-assistant-head">
-              <div class="m-assistant-name">
-                <img src="./assets/logo.svg" width="16" height="16" alt="" />
-                <span>Ibase · 个人助理</span>
-              </div>
-              <div class="m-assistant-meta">已完成，用时 2 分 ›</div>
-            </div>
-
-            <div class="m-kpis">
-              <div class="m-kpi">
-                <div class="m-kpi-label">聚水潭授权店铺</div>
-                <div class="m-kpi-val">3<span>家</span></div>
-                <div class="m-kpi-sub">淘宝天猫 2 · 抖音 1</div>
-              </div>
-              <div class="m-kpi">
-                <div class="m-kpi-label">近 7 日订单（含取消）</div>
-                <div class="m-kpi-val">71<span>单</span></div>
-                <div class="m-kpi-sub">有效 51 单 · 取消 20 单</div>
-              </div>
-              <div class="m-kpi">
-                <div class="m-kpi-label">有效销售额（剔取消）</div>
-                <div class="m-kpi-val">¥28,604</div>
-                <div class="m-kpi-sub">含取消口径 ¥51,695</div>
-              </div>
-              <div class="m-kpi">
-                <div class="m-kpi-label">取消率</div>
-                <div class="m-kpi-val danger">27.1%</div>
-                <div class="m-kpi-sub">取消金额 ¥22,991，异常单 2 单</div>
-              </div>
-            </div>
-
-            <div class="m-charts">
-              <div class="m-chart-card">
-                <div class="m-chart-head">
-                  <strong>每日有效销售额与订单量</strong>
-                  <span>11-30 ~ 12-07 · 单位：元 / 单</span>
-                </div>
-                <svg class="m-chart-svg" viewBox="0 0 500 205" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="mAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.28"/>
-                      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.02"/>
-                    </linearGradient>
-                  </defs>
-                  <!-- Y grid & labels -->
-                  <g stroke="var(--m-grid)" stroke-width="1">
-                    <line x1="38" y1="24" x2="482" y2="24"/>
-                    <line x1="38" y1="62" x2="482" y2="62"/>
-                    <line x1="38" y1="100" x2="482" y2="100"/>
-                    <line x1="38" y1="138" x2="482" y2="138"/>
-                    <line x1="38" y1="176" x2="482" y2="176"/>
-                  </g>
-                  <g fill="var(--m-muted)" font-size="10" font-family="Inter, sans-serif" text-anchor="end">
-                    <text x="32" y="27">10k</text>
-                    <text x="32" y="65">7.5k</text>
-                    <text x="32" y="103">5k</text>
-                    <text x="32" y="141">2.5k</text>
-                    <text x="32" y="179">0k</text>
-                  </g>
-                  <!-- Green sales area + line -->
-                  <path d="M56 152 L116 154 L176 42 L236 65 L296 155 L356 112 L416 127 L476 167 L476 176 L56 176 Z" fill="url(#mAreaGrad)"/>
-                  <path d="M56 152 L116 154 L176 42 L236 65 L296 155 L356 112 L416 127 L476 167" stroke="#22c55e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-                  <!-- Blue order scatter dots -->
-                  <g fill="#60a5fa">
-                    <circle cx="56" cy="70" r="4.5"/>
-                    <circle cx="116" cy="115" r="4.5"/>
-                    <circle cx="176" cy="54" r="4.5"/>
-                    <circle cx="236" cy="24" r="4.5"/>
-                    <circle cx="296" cy="115" r="4.5"/>
-                    <circle cx="356" cy="39" r="4.5"/>
-                    <circle cx="416" cy="70" r="4.5"/>
-                    <circle cx="476" cy="147" r="3.5"/>
-                  </g>
-                  <!-- Green nodes -->
-                  <g fill="var(--m-card)" stroke="#22c55e" stroke-width="2">
-                    <circle cx="56" cy="152" r="3.5"/>
-                    <circle cx="116" cy="154" r="3.5"/>
-                    <circle cx="176" cy="42" r="3.5"/>
-                    <circle cx="236" cy="65" r="3.5"/>
-                    <circle cx="296" cy="155" r="3.5"/>
-                    <circle cx="356" cy="112" r="3.5"/>
-                    <circle cx="416" cy="127" r="3.5"/>
-                    <circle cx="476" cy="167" r="3.5"/>
-                  </g>
-                  <!-- Data value labels -->
-                  <g fill="var(--m-text)" font-size="9.5" font-family="Inter, sans-serif" text-anchor="middle">
-                    <text x="56" y="143">1.6k</text>
-                    <text x="116" y="145">1.5k</text>
-                    <text x="176" y="33">8.8k</text>
-                    <text x="236" y="56">7.3k</text>
-                    <text x="296" y="146">1.4k</text>
-                    <text x="356" y="103">4.2k</text>
-                    <text x="416" y="118">3.2k</text>
-                    <text x="472" y="159">586</text>
-                  </g>
-                  <!-- X dates -->
-                  <g fill="var(--m-muted)" font-size="10" font-family="Inter, sans-serif" text-anchor="middle">
-                    <text x="56" y="195">11-30</text>
-                    <text x="116" y="195">12-01</text>
-                    <text x="176" y="195">12-02</text>
-                    <text x="236" y="195">12-03</text>
-                    <text x="296" y="195">12-04</text>
-                    <text x="356" y="195">12-05</text>
-                    <text x="416" y="195">12-06</text>
-                    <text x="476" y="195">12-07</text>
-                  </g>
-                </svg>
-              </div>
-
-              <div class="m-chart-card">
-                <div class="m-chart-head">
-                  <strong>订单状态结构</strong>
-                  <span>71 单</span>
-                </div>
-                <svg class="m-chart-svg" viewBox="0 0 220 205" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Donut ring r=62, circumference ≈ 389.56 -->
-                  <g transform="rotate(-90 110 102)">
-                    <circle cx="110" cy="102" r="60" stroke="#22c55e" stroke-width="22" stroke-dasharray="268 380" stroke-dashoffset="0"/>
-                    <circle cx="110" cy="102" r="60" stroke="#ef4444" stroke-width="22" stroke-dasharray="96 380" stroke-dashoffset="-268"/>
-                    <circle cx="110" cy="102" r="60" stroke="#f59e0b" stroke-width="22" stroke-dasharray="16 380" stroke-dashoffset="-364"/>
-                  </g>
-                  <text x="110" y="99" text-anchor="middle" fill="var(--m-text)" font-size="22" font-weight="600" font-family="Inter, sans-serif">71</text>
-                  <text x="110" y="117" text-anchor="middle" fill="var(--m-muted)" font-size="11" font-family="Inter, 'Noto Sans SC', sans-serif">订单总数</text>
-                </svg>
-              </div>
-            </div>
-
-            <div class="m-composer-wrap">
-              <div class="m-chips">
-                <span>📁 demo-shop-ops ⌄</span>
-                <span>👤 个人助理 ⌄</span>
-              </div>
-              <div class="m-composer">
-                <div class="m-composer-placeholder">描述你想要构建的内容，/ 调用指令，@ 文件或对话</div>
-                <div class="m-composer-bar">
-                  <div class="m-composer-left">
-                    <span class="m-plus">+</span>
-                    <span class="m-perm">🛡 完全访问 ⌄</span>
-                  </div>
-                  <div class="m-composer-right">
-                    <span class="m-model">DeepSeek V4.1 Flash (latest)<span>High ⌄</span></span>
-                    <span class="m-send">↑</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="m-statusbar">
-            <span class="m-status-dot">demo-shop-ops · 就绪</span>
-            <div class="m-stat-keys">
-              <span>聚焦输入<span class="m-stat-kbd">↵</span></span>
-              <span>⌘ 命令面板<span class="m-stat-kbd">Ctrl K</span></span>
-            </div>
+          <div class="hero-scene-panel" data-scene-panel="stock">
+            <a class="theme-dark" href="./assets/shots/low-stock-dark@2x.webp" data-lightbox aria-label="查看大图：Ibase 低库存巡检与补货日报（深色）">
+              <img src="./assets/shots/low-stock-dark.webp" srcset="./assets/shots/low-stock-dark.webp 1440w, ./assets/shots/low-stock-dark@2x.webp 2880w" sizes="(max-width: 1120px) 94vw, 1080px" width="1440" height="900" loading="lazy" decoding="async" alt="Ibase 低库存巡检与补货日报：缺口数量、预警状态与补货草稿建议" />
+            </a>
+            <a class="theme-light" href="./assets/shots/low-stock-light@2x.webp" data-lightbox aria-label="查看大图：Ibase 低库存巡检与补货日报（浅色）">
+              <img src="./assets/shots/low-stock-light.webp" srcset="./assets/shots/low-stock-light.webp 1440w, ./assets/shots/low-stock-light@2x.webp 2880w" sizes="(max-width: 1120px) 94vw, 1080px" width="1440" height="900" loading="lazy" decoding="async" alt="Ibase 低库存巡检与补货日报：缺口数量、预警状态与补货草稿建议" />
+            </a>
           </div>
         </div>
       </div>
+    </div>
+  </div>
+</header>
 
-      <div class="app-callouts">
-        <div class="app-callout">
-          <span class="app-callout-num">01 · 对话即看板</span>
-          <h4>一句话生成交互图表</h4>
-          <p>销售额、订单量、取消率与每日趋势图直接呈现在回答里，支持一键下载与全屏放大，老板和运营一眼看懂。</p>
+<!-- 2. Hanging Status Tags Card -->
+<section class="section section--compact" id="hanging-stage" aria-label="日常业务不再混乱">
+  <div class="wrap">
+    <div class="hanging-card">
+      <div class="hanging-copy">
+        <h2>业务每天都在发生，<br />但混乱不该是常态。</h2>
+        <p>单据积压、库存预警、跨系统核对天天上演。把规则交给 Ibase，琐碎事务安静运转，重要节点稳稳托住。</p>
+      </div>
+      <div class="hanging-arena" aria-label="实时业务运行状态标">
+        <div class="hang-item" data-hang="0">
+          <span class="hang-wire" aria-hidden="true"></span>
+          <button class="hang-pill" type="button">全流程操作留痕</button>
         </div>
-        <div class="app-callout">
-          <span class="app-callout-num">02 · 左侧工作区</span>
-          <h4>多业务项目清晰隔离</h4>
-          <p>按项目或业务线划分独立工作区，随时切换不同场景的会话、文件与插件，数据与账号互不串台。</p>
+        <div class="hang-item is-lit" data-hang="1">
+          <span class="hang-wire" aria-hidden="true"></span>
+          <button class="hang-pill" type="button">审批按规矩自动通过</button>
         </div>
-        <div class="app-callout">
-          <span class="app-callout-num">03 · 底部控制栏</span>
-          <h4>角色、权限与模型随手切</h4>
-          <p>无需进复杂设置页，输入框下方直接切换「个人助理 / 业务角色」、调整安全权限并自由选用合适大模型。</p>
+        <div class="hang-item" data-hang="2">
+          <span class="hang-wire" aria-hidden="true"></span>
+          <button class="hang-pill" type="button">补货草稿已生成</button>
         </div>
-        <div class="app-callout">
-          <span class="app-callout-num">04 · 零门槛操作</span>
-          <h4>/ 指令与 @ 引用秒上手</h4>
-          <p>输入 <code>/</code> 呼出常用工作流，<code>@</code> 直接关联本地文件或历史会话，<code>Ctrl + K</code> 全局直达任意页面。</p>
+        <div class="hang-item" data-hang="3">
+          <span class="hang-wire" aria-hidden="true"></span>
+          <button class="hang-pill" type="button">库存低于安全线</button>
+        </div>
+        <div class="hang-item" data-hang="4">
+          <span class="hang-wire" aria-hidden="true"></span>
+          <button class="hang-pill" type="button">异常已转人工把关</button>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Interaction Modes & Difference from Other Harnesses (Business & Beginner Friendly) -->
-<section class="section" id="interaction">
+<!-- 3. Four Stages × Sculpted 3D Luminous AI Core Circuit -->
+<section class="section" id="journey" aria-label="四个阶段演进与智能核心">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">交互模式与差异化优势</p>
-      <h2>为什么非技术人员也能用好，企业团队更敢规模落地？</h2>
-      <p>同样是驱动强力 AI 引擎，Ibase 彻底重塑了交互方式——既不像命令行工具那样拒人千里，也不像网页聊天那样只能纸上谈兵。</p>
+    <div class="sec-head">
+      <h2>从手工忙乱，到自己运转的四个阶段</h2>
+      <p>从今天手里的老系统出发，按接入、协作、沉淀、自治四步演进，点击或悬停即可预览实景。</p>
+    </div>
+
+    <div class="circuit-board" id="journey-core" data-branch="top">
+      <!-- Left 2x2 Sculpted Cards -->
+      <div class="stage-matrix">
+        <button class="stage-node" type="button" data-stage-btn="0" aria-pressed="false">
+          <span class="stage-node-step">01 · 接入</span>
+          <h3>一天接上老系统</h3>
+          <p>用内置浏览器把 OA、ERP 与后台接成可用动作，多账号隔离不串号</p>
+        </button>
+        <button class="stage-node is-active" type="button" data-stage-btn="1" aria-pressed="true">
+          <span class="stage-node-step">02 · 协作</span>
+          <h3>看数办事、写前必审</h3>
+          <p>对话直出报表与待办，涉及改价与批量审批先对比确认再执行</p>
+        </button>
+        <button class="stage-node" type="button" data-stage-btn="2" aria-pressed="false">
+          <span class="stage-node-step">03 · 沉淀</span>
+          <h3>大白话变成规则与 SOP</h3>
+          <p>平时怎么判断说给 AI 听，自动沉淀成清楚可改的自动化方案</p>
+        </button>
+        <button class="stage-node" type="button" data-stage-btn="3" aria-pressed="false">
+          <span class="stage-node-step">04 · 自治</span>
+          <h3>红线内值守、异常问人</h3>
+          <p>关窗也在后台按时巡检交付日报，超出红线第一时间停下问你</p>
+        </button>
+      </div>
+
+      <!-- Center SVG Luminous Conduit Bus -->
+      <svg class="circuit-conduit" viewBox="0 0 180 280" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="conduitPulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#5250ff" stop-opacity="0" />
+            <stop offset="45%" stop-color="#8b88ff" stop-opacity="0.95" />
+            <stop offset="85%" stop-color="#ffffff" stop-opacity="1" />
+            <stop offset="100%" stop-color="#a5a8ff" stop-opacity="0.2" />
+          </linearGradient>
+          <radialGradient id="junctionGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+            <stop offset="35%" stop-color="#8e8cff" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#5250ff" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <!-- Outer glass conduit tracks -->
+        <path class="conduit-shell" d="M 0 64 L 58 64 Q 82 64 82 88 L 82 116 Q 82 140 106 140 L 180 140" />
+        <path class="conduit-shell" d="M 0 216 L 58 216 Q 82 216 82 192 L 82 164 Q 82 140 106 140 L 180 140" />
+        <!-- Inner glowing core traces -->
+        <path class="conduit-core conduit-core--top" d="M 0 64 L 58 64 Q 82 64 82 88 L 82 116 Q 82 140 106 140 L 180 140" />
+        <path class="conduit-core conduit-core--bottom" d="M 0 216 L 58 216 Q 82 216 82 192 L 82 164 Q 82 140 106 140 L 180 140" />
+        <!-- Animated energy pulses -->
+        <path class="conduit-pulse conduit-pulse--top" d="M 0 64 L 58 64 Q 82 64 82 88 L 82 116 Q 82 140 106 140 L 180 140" />
+        <path class="conduit-pulse conduit-pulse--bottom" d="M 0 216 L 58 216 Q 82 216 82 192 L 82 164 Q 82 140 106 140 L 180 140" />
+        <!-- Junction bloom -->
+        <circle cx="88" cy="140" r="24" fill="url(#junctionGlow)" />
+      </svg>
+
+      <!-- Right Sculpted 3D Luminous Core -->
+      <div class="ai-core-stage" aria-hidden="true">
+        <div class="ai-core-aura"></div>
+        <svg class="ai-pcb" viewBox="0 0 320 300">
+          <!-- Top radiating traces -->
+          <path d="M132 66 V34 L122 24" /><circle cx="122" cy="24" r="2.2" />
+          <path d="M148 66 V22" /><circle cx="148" cy="22" r="2.2" />
+          <path class="pcb-glow" d="M148 66 V22" />
+          <path d="M164 66 V36 L176 24" /><circle cx="176" cy="24" r="2.2" />
+          <path d="M182 66 V40 L198 26" /><circle cx="198" cy="26" r="2" />
+          <!-- Bottom radiating traces -->
+          <path d="M132 234 V264 L120 276" /><circle cx="120" cy="276" r="2.2" />
+          <path d="M150 234 V278" /><circle cx="150" cy="278" r="2.2" />
+          <path class="pcb-glow" d="M150 234 V278" />
+          <path d="M170 234 V266 L184 278" /><circle cx="184" cy="278" r="2.2" />
+          <path d="M188 234 V258 L202 270" /><circle cx="202" cy="270" r="2" />
+          <!-- Left radiating traces -->
+          <path d="M74 118 H38 L24 104" /><circle cx="24" cy="104" r="2.2" />
+          <path d="M74 136 H22" /><circle cx="22" cy="136" r="2.2" />
+          <path d="M74 166 H34 L20 180" /><circle cx="20" cy="180" r="2.2" />
+          <path d="M74 186 H44 L30 200" /><circle cx="30" cy="200" r="2" />
+          <!-- Right radiating traces -->
+          <path d="M246 108 H274 L290 92" /><circle cx="290" cy="92" r="2.2" />
+          <path class="pcb-glow" d="M246 108 H274 L290 92" />
+          <path d="M246 132 H298" /><circle cx="298" cy="132" r="2.4" />
+          <path d="M246 156 H282 L296 170" /><circle cx="296" cy="170" r="2.2" />
+          <path class="pcb-glow" d="M246 156 H282 L296 170" />
+          <path d="M246 180 H272 L288 196" /><circle cx="288" cy="196" r="2.2" />
+          <path d="M246 198 H264 L276 210" /><circle cx="276" cy="210" r="2" />
+        </svg>
+        <div class="ai-core-shell">
+          <div class="ai-core-cube">
+            <span class="ai-core-label">AI</span>
+            <span class="ai-core-sub">IBASE CORE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Synchronized Real-Screenshot Proof Panel -->
+    <div class="stage-proof">
+      <div class="stage-proof-bar">
+        <div class="stage-proof-tabs" role="tablist" aria-label="选择阶段实景">
+          <button class="stage-proof-tab" type="button" role="tab" aria-selected="false" data-proof-tab="0">01 接入</button>
+          <button class="stage-proof-tab is-active" type="button" role="tab" aria-selected="true" data-proof-tab="1">02 协作</button>
+          <button class="stage-proof-tab" type="button" role="tab" aria-selected="false" data-proof-tab="2">03 沉淀</button>
+          <button class="stage-proof-tab" type="button" role="tab" aria-selected="false" data-proof-tab="3">04 自治</button>
+        </div>
+        <span class="stage-proof-status" id="stage-proof-status">第二阶段 · 协作（2 / 4）</span>
+      </div>
+
+      <!-- Stage 1 Proof -->
+      <div class="stage-proof-pane" data-proof-pane="0">
+        <div class="stage-proof-copy">
+          <p class="stage-kicker">第一阶段 · 接入</p>
+          <h3>一天，把老系统接进来。</h3>
+          <p>用内置浏览器和创作模式，把每天在用的 OA、ERP、店铺后台直接接成插件动作。不用等对方开放接口，也不用推倒重来。</p>
+          <ul class="stage-bullets">
+            <li>打开平时用的后台页面，告诉 AI 想接哪些功能</li>
+            <li>查单、导数、同步库存，变成一个个随手可用的动作</li>
+            <li>账号各自隔离，多店铺、多后台同时在线绝不串号</li>
+          </ul>
+        </div>
+        <div class="probe-card" aria-label="内置浏览器接插件示意">
+          <div class="probe-bar">
+            <i></i><i></i><i></i>
+            <span class="probe-url">erp.example.com / 订单管理</span>
+          </div>
+          <div class="probe-table">
+            <div class="probe-row is-head"><span>订单号</span><span>店铺</span><span>状态</span><span>金额</span></div>
+            <div class="probe-row"><span>DS-20418</span><span>示例旗舰店</span><span class="probe-badge-ok">已发货</span><span>¥329</span></div>
+            <div class="probe-row is-hl"><span>DS-20419</span><span>示例旗舰店</span><span class="probe-badge-warn">待审核</span><span>¥1,280</span></div>
+            <div class="probe-row"><span>DS-20420</span><span>示例二店</span><span class="probe-badge-ok">已发货</span><span>¥89</span></div>
+          </div>
+          <div class="probe-footer">
+            <div>
+              <strong>创作模式 · 已识别当前业务页面</strong>
+              <span>自动生成「订单查询」「库存同步」2 个标准业务动作</span>
+            </div>
+            <span class="probe-pill">已就绪</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 2 Proof -->
+      <div class="stage-proof-pane is-active" data-proof-pane="1">
+        <div class="stage-proof-copy">
+          <p class="stage-kicker">第二阶段 · 协作</p>
+          <h3>AI 在旁边，帮你看数、办事。</h3>
+          <p>AI 就坐在业务页面旁边：查单、看数一句话交代。遇到批量审批、改价这类关键写入，先把风险和合计金额摆出来，你点头才执行。</p>
+          <ul class="stage-bullets">
+            <li>正在看的页面、表格、订单，一键引用给 AI 追问</li>
+            <li>回答直接呈现交互表格与指标卡，不用再手工导表</li>
+            <li>查询自动跑，写入必确认，每一步都清晰留痕</li>
+          </ul>
+        </div>
+        <div class="shot-box">
+          <div class="shot-frame-wrap">
+            <a class="theme-dark" href="./assets/shots/approval-inbox-dark@2x.webp" data-lightbox aria-label="查看大图：采购审批待办实景（深色）">
+              <img src="./assets/shots/approval-inbox-dark.webp" srcset="./assets/shots/approval-inbox-dark.webp 1440w, ./assets/shots/approval-inbox-dark@2x.webp 2880w" sizes="(max-width: 980px) 92vw, 720px" width="1440" height="900" loading="lazy" decoding="async" alt="对话里的采购审批待办：按金额分档、标出超时单据、可批量勾选" />
+            </a>
+            <a class="theme-light" href="./assets/shots/approval-inbox-light@2x.webp" data-lightbox aria-label="查看大图：采购审批待办实景（浅色）">
+              <img src="./assets/shots/approval-inbox-light.webp" srcset="./assets/shots/approval-inbox-light.webp 1440w, ./assets/shots/approval-inbox-light@2x.webp 2880w" sizes="(max-width: 980px) 92vw, 720px" width="1440" height="900" loading="lazy" decoding="async" alt="对话里的采购审批待办：按金额分档、标出超时单据、可批量勾选" />
+            </a>
+            <div class="shot-overlay-diff">
+              <a class="theme-dark" href="./assets/shots/approval-diff-dark@2x.webp" data-lightbox aria-label="查看大图：批量审批前的写操作安全确认（深色）">
+                <img src="./assets/shots/approval-diff-dark.webp" srcset="./assets/shots/approval-diff-dark.webp 475w, ./assets/shots/approval-diff-dark@2x.webp 950w" sizes="(max-width: 980px) 60vw, 320px" width="475" height="166" loading="lazy" decoding="async" alt="批量审批前的安全确认：风险等级、影响笔数与合计金额" />
+              </a>
+              <a class="theme-light" href="./assets/shots/approval-diff-light@2x.webp" data-lightbox aria-label="查看大图：批量审批前的写操作安全确认（浅色）">
+                <img src="./assets/shots/approval-diff-light.webp" srcset="./assets/shots/approval-diff-light.webp 475w, ./assets/shots/approval-diff-light@2x.webp 950w" sizes="(max-width: 980px) 60vw, 320px" width="475" height="166" loading="lazy" decoding="async" alt="批量审批前的安全确认：风险等级、影响笔数与合计金额" />
+              </a>
+            </div>
+          </div>
+          <div class="shot-cap">
+            <span>一句话拉出待审批采购单；批量放行前弹出安全确认浮层，看清风险再点头。</span>
+            <span>点击查看大图</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 3 Proof -->
+      <div class="stage-proof-pane" data-proof-pane="2">
+        <div class="stage-proof-copy">
+          <p class="stage-kicker">第三阶段 · 沉淀</p>
+          <h3>把你的做法，说给 AI 听。</h3>
+          <p>平时怎么判断、怎么处理，用大白话讲出来就行。AI 会整理成条理清楚的规则与自动化方案（SOP），以后照着做，新人也不走样。</p>
+          <ul class="stage-bullets">
+            <li>不用写公式、不用画复杂流程图，大白话说清楚就行</li>
+            <li>门槛金额、超时提醒等关键参数可视化列出，随时可调</li>
+            <li>老员工的实战经验留在系统里，不随人员流动流失</li>
+          </ul>
+        </div>
+        <div class="shot-box">
+          <div class="shot-frame-wrap">
+            <a class="theme-dark" href="./assets/shots/sop-blueprint-dark@2x.webp" data-lightbox aria-label="查看大图：采购分级审批 SOP 方案（深色）">
+              <img src="./assets/shots/sop-blueprint-dark.webp" srcset="./assets/shots/sop-blueprint-dark.webp 1440w, ./assets/shots/sop-blueprint-dark@2x.webp 2880w" sizes="(max-width: 980px) 92vw, 720px" width="1440" height="900" loading="lazy" decoding="async" alt="采购分级审批自动化方案：金额门槛、超时催办等参数与三步流程" />
+            </a>
+            <a class="theme-light" href="./assets/shots/sop-blueprint-light@2x.webp" data-lightbox aria-label="查看大图：采购分级审批 SOP 方案（浅色）">
+              <img src="./assets/shots/sop-blueprint-light.webp" srcset="./assets/shots/sop-blueprint-light.webp 1440w, ./assets/shots/sop-blueprint-light@2x.webp 2880w" sizes="(max-width: 980px) 92vw, 720px" width="1440" height="900" loading="lazy" decoding="async" alt="采购分级审批自动化方案：金额门槛、超时催办等参数与三步流程" />
+            </a>
+          </div>
+          <div class="shot-cap">
+            <span>把「小额自动放行、大额人工复核、超时自动催办」沉淀为清晰可调的 SOP 方案。</span>
+            <span>点击查看大图</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 4 Proof -->
+      <div class="stage-proof-pane" data-proof-pane="3">
+        <div class="stage-proof-copy">
+          <p class="stage-kicker">第四阶段 · 自治</p>
+          <h3>在你划的红线内，自己运转。</h3>
+          <p>规矩定好之后，日常巡检与报表交付由它按时完成，每一步都有记录可查。只有遇到拿不准、或超出红线的情况，才会停下来问你。</p>
+          <ul class="stage-bullets">
+            <li>金额、范围、执行频次全部由你划定红线</li>
+            <li>关掉窗口也能在托盘安静按时值守</li>
+            <li>每天交付一份清晰日报，补货单先建草稿等你过目</li>
+          </ul>
+        </div>
+        <div class="shot-box">
+          <div class="shot-frame-wrap">
+            <a class="theme-dark" href="./assets/shots/low-stock-dark@2x.webp" data-lightbox aria-label="查看大图：低库存巡检与补货日报（深色）">
+              <img src="./assets/shots/low-stock-dark.webp" srcset="./assets/shots/low-stock-dark.webp 1440w, ./assets/shots/low-stock-dark@2x.webp 2880w" sizes="(max-width: 980px) 92vw, 720px" width="1440" height="900" loading="lazy" decoding="async" alt="低库存巡检与补货日报：缺口数量、预警状态与建议补货" />
+            </a>
+            <a class="theme-light" href="./assets/shots/low-stock-light@2x.webp" data-lightbox aria-label="查看大图：低库存巡检与补货日报（浅色）">
+              <img src="./assets/shots/low-stock-light.webp" srcset="./assets/shots/low-stock-light.webp 1440w, ./assets/shots/low-stock-light@2x.webp 2880w" sizes="(max-width: 980px) 92vw, 720px" width="1440" height="900" loading="lazy" decoding="async" alt="低库存巡检与补货日报：缺口数量、预警状态与建议补货" />
+            </a>
+          </div>
+          <div class="shot-cap">
+            <span>每天定时巡检低库存商品，列出补货缺口并自动防重跳过已有在途草稿。</span>
+            <span>点击查看大图</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. High-Contrast Asymmetric Bento Capability Gallery -->
+<section class="section" id="bento" aria-label="核心工作台能力画廊">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>不止是聊天，更是能干活、敢托付的工作台</h2>
+      <p>把对话、经营看板、多账号浏览器与安全审批收进同一张桌面，让非技术人员也能稳妥驾驭 AI。</p>
+    </div>
+
+    <div class="bento-stack">
+      <!-- Row 1: Narrow Electric-Indigo Card + Wide 3D Tilted Workbench Card -->
+      <div class="bento-row bento-row--top">
+        <article class="bento-card bento-card--electric">
+          <div>
+            <h3>把分散的后台，<br />收进一个秩序井然的<br />工作台。</h3>
+            <p>一句话在对话里直接拉出经营指标卡与趋势图表；内置多账号隔离浏览器，当前打开的业务后台可直接引用给 AI 读取与协同，告别反复截图和导表。</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--tilt" aria-label="对话即经营看板实景">
+          <div class="tilt-stage">
+            <div class="tilt-frame">
+              <div class="mini-dash-bar">
+                <div class="mini-dash-brand">
+                  <img src="./assets/logo.svg" width="16" height="16" alt="" />
+                  <span>Ibase · 经营看板</span>
+                </div>
+                <div class="mini-dash-pills">
+                  <span class="is-on">总览</span>
+                  <span>待审批</span>
+                  <span>库存预警</span>
+                  <span>任务记录</span>
+                </div>
+              </div>
+              <div class="mini-dash-body">
+                <div class="mini-dash-kpis">
+                  <div class="mini-kpi">
+                    <span>已接入店铺</span>
+                    <strong>3<em>家</em></strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span>近 7 日订单</span>
+                    <strong>71<em>单</em></strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span>有效销售额</span>
+                    <strong>¥28,604</strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span>异常待复核</span>
+                    <strong>2<em>笔</em></strong>
+                  </div>
+                </div>
+                <div class="mini-dash-chart">
+                  <div class="mini-dash-chart-head">
+                    <strong>每日有效销售额趋势</strong>
+                    <span>近 7 日 · 自动更新</span>
+                  </div>
+                  <svg class="mini-dash-svg" viewBox="0 0 500 130" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="indigoArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#6e6bff" stop-opacity="0.42" />
+                        <stop offset="100%" stop-color="#6e6bff" stop-opacity="0.02" />
+                      </linearGradient>
+                    </defs>
+                    <g stroke="var(--m-grid)" stroke-width="1">
+                      <line x1="12" y1="22" x2="488" y2="22" />
+                      <line x1="12" y1="62" x2="488" y2="62" />
+                      <line x1="12" y1="102" x2="488" y2="102" />
+                    </g>
+                    <path d="M24 94 C 68 92, 92 42, 146 34 C 200 26, 226 78, 282 54 C 338 30, 386 64, 476 28 L 476 116 L 24 116 Z" fill="url(#indigoArea)" />
+                    <path d="M24 94 C 68 92, 92 42, 146 34 C 200 26, 226 78, 282 54 C 338 30, 386 64, 476 28" stroke="#7d7aff" stroke-width="2.6" stroke-linecap="round" />
+                    <circle cx="282" cy="54" r="5" fill="#ffffff" stroke="#5250ff" stroke-width="2.5" />
+                    <circle cx="476" cy="28" r="4.5" fill="#a5a8ff" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 2: Wide Live Activity Stream Card + Narrow Spotlight Card -->
+      <div class="bento-row bento-row--bottom">
+        <article class="bento-card bento-card--stream">
+          <div class="stream-copy">
+            <h3>关键操作先审批，<br />每一步可追溯</h3>
+            <p>查询自动跑，写入必确认。涉及改价、下单或批量放行时严格登记状态台账，绝不盲目重复提交。</p>
+          </div>
+          <div class="stream-stack" aria-label="实时审批与红线拦截动态">
+            <div class="stream-item is-active">
+              <div class="stream-item-top">
+                <span class="stream-badge stream-badge--white">待审批</span>
+                <span class="stream-meta">采购单 ¥28,500 · 刚刚</span>
+              </div>
+              <p>精工精密轴承大额采购单已超出常规自动额度，已整理风险摘要等待负责人确认。</p>
+            </div>
+            <div class="stream-item">
+              <div class="stream-item-top">
+                <span class="stream-badge stream-badge--indigo">自动放行</span>
+                <span class="stream-meta">小额合规单 ¥680 · 3 分钟前</span>
+              </div>
+              <p>星云办公耗材申购单符合分级审批规则与白名单供应商条件，已自动通过并留痕。</p>
+            </div>
+            <div class="stream-item">
+              <div class="stream-item-top">
+                <span class="stream-badge stream-badge--outline">已拦截</span>
+                <span class="stream-meta">超出单日红线 · 12 分钟前</span>
+              </div>
+              <p>批量调价幅度触发预设安全护栏，已立即熔断暂停执行并推送人工复核提醒。</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--spotlight">
+          <div>
+            <h3>像你最靠谱的业务老手，24 小时按规矩值守</h3>
+            <p>关掉窗口也在后台安静巡检、准时交付日报；遇到异常与边界情况第一时间停下来问你，不擅作主张。</p>
+          </div>
+          <div>
+            <a class="btn-sculpt-primary" href="#interaction">查看交互与差异</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Solid Foundation — 5 Tilted Double-Glass 3D Icon Cards -->
+<section class="section" id="foundation" aria-label="三个承诺与可生长底座">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>三个承诺，与可生长的底座</h2>
+      <p>走多快由你定，但每一步都踏实。这五项底座能力写进系统设计，无论个人试用还是企业落地始终有效。</p>
+    </div>
+
+    <div class="foundation-grid">
+      <div class="foundation-row">
+        <article class="f-card f-card--t1">
+          <div class="f-icon-3d" aria-hidden="true">
+            <span class="f-icon-back"></span>
+            <span class="f-icon-front">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+            </span>
+          </div>
+          <h3>中立</h3>
+          <p>不绑行业，不绑模型。做电商、贸易还是制造都能用，主流大模型随时切换不用改业务。</p>
+        </article>
+
+        <article class="f-card f-card--t2">
+          <div class="f-icon-3d" aria-hidden="true">
+            <span class="f-icon-back"></span>
+            <span class="f-icon-front">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 5 3.5 8 7 9 3.5-1 7-4 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+          </div>
+          <h3>可控</h3>
+          <p>数据留在本机，权限分级把关。AI 执行的每一步都留有清晰记录，随时可查可回溯。</p>
+        </article>
+      </div>
+
+      <div class="foundation-row">
+        <article class="f-card f-card--t3 f-card--featured">
+          <div class="f-icon-3d" aria-hidden="true">
+            <span class="f-icon-back"></span>
+            <span class="f-icon-front">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            </span>
+          </div>
+          <h3>插件生态</h3>
+          <p>一天接入现有 OA 与 ERP，像装应用一样按岗位启用，升级不断线。</p>
+        </article>
+
+        <article class="f-card f-card--t4">
+          <div class="f-icon-3d" aria-hidden="true">
+            <span class="f-icon-back"></span>
+            <span class="f-icon-front">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H12a3 3 0 0 0 3-3V9a3 3 0 0 1 .5-1.6"/></svg>
+            </span>
+          </div>
+          <h3>渐进</h3>
+          <p>节奏由你定。先每步人工把关，跑稳一件小事，再放心交给它自动运转。</p>
+        </article>
+
+        <article class="f-card f-card--t5">
+          <div class="f-icon-3d" aria-hidden="true">
+            <span class="f-icon-back"></span>
+            <span class="f-icon-front">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>
+            </span>
+          </div>
+          <h3>多账号隔离</h3>
+          <p>工作区自带独立隔离浏览器，多店铺同屏不串号，下钻详情一键引用向 AI 追问。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6A. Interaction & Differentiation Comparison -->
+<section class="section" id="interaction" aria-label="交互模式与差异对比">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>为什么业务团队真正用得起来，更敢规模落地？</h2>
+      <p>既不像传统命令行工具那样拒人千里，也不像普通网页聊天那样只能纸上谈兵。</p>
     </div>
 
     <div class="compare-grid">
       <article class="compare-card">
-        <span class="compare-badge">传统命令行 AI（如 Coding CLI）</span>
-        <h3>极客专属，业务团队用不起来</h3>
+        <span class="compare-tag">传统命令行工具</span>
+        <h3>极客专属，业务岗位难上手</h3>
         <ul>
-          <li>黑框终端配满屏代码日志，运营、财务和销售看到就犯怵</li>
-          <li>只能输出纯文本和改代码，缺少业务图表、按钮和表单体验</li>
-          <li>缺少面向岗位的可视化审批流，老板不敢放手给新人操作</li>
-          <li>多账号、多网页后台难以安全隔离，容易登录串号</li>
+          <li>黑框终端配满屏日志，运营、采购与财务看到就犯怵</li>
+          <li>只能输出纯文本与改代码，缺少业务图表与交互表格</li>
+          <li>缺少面向岗位的可视化审批护栏，老板不敢放心放权</li>
+          <li>多账号、多网页后台难以隔离，容易登录串号</li>
         </ul>
       </article>
 
       <article class="compare-card">
-        <span class="compare-badge">普通网页聊天 AI</span>
-        <h3>只能动嘴出主意，没法真干活</h3>
+        <span class="compare-tag">普通网页聊天</span>
+        <h3>只能出主意，没法直接干活</h3>
         <ul>
-          <li>需要来回复制粘贴表格与截图，无法直连本地文件与企业系统</li>
-          <li>关闭网页任务就中断，做不到每天自动定时巡检出日报</li>
-          <li>敏感经营数据必须上传到第三方云端，合规与隐私难把控</li>
-          <li>单一平台绑定，无法按任务灵活切换最划算的大模型</li>
+          <li>需要反复截图与复制表格，无法直连本地文件与企业后台</li>
+          <li>关闭网页任务即中断，做不到每天自动定时巡检出日报</li>
+          <li>敏感经营数据被迫上传第三方云端，隐私与合规难把控</li>
+          <li>单一平台绑定，无法按场景灵活切换本地或云端大模型</li>
         </ul>
       </article>
 
-      <article class="compare-card featured">
-        <span class="compare-badge">Ibase 桌面工作台</span>
+      <article class="compare-card is-featured">
+        <span class="compare-tag">Ibase 桌面工作台</span>
         <h3>强力引擎 + 小白友好的商业级交互</h3>
         <ul>
-          <li><strong>AI 驾驶舱</strong>：对话内直出可交互经营指标卡与趋势图表，还能一键固定到工作台常驻盯盘</li>
-          <li><strong>浏览器直接引用调用</strong>：内置多账号隔离浏览器，当前打开的业务后台可直接交给 AI 读取与协同操作，告别截图复制</li>
-          <li><strong>下钻一键「引用问 AI」</strong>：在任何报表、详情或异常单下钻页面点一下，自动带入当前上下文向 AI 追问，零解释成本</li>
-          <li><strong>小白友好 + 控权值守</strong>：默认「简洁模式」隐藏技术杂项；三档审批护栏，关窗托盘常驻继续跑定时巡检</li>
+          <li><strong>对话即经营看板</strong>：一句话直出可交互指标卡与趋势图表，还能一键固定到工作台常驻盯盘</li>
+          <li><strong>浏览器直接引用调用</strong>：内置多账号隔离浏览器，当前打开的后台直接交给 AI 读取与协同，告别截图复制</li>
+          <li><strong>下钻一键「引用问 AI」</strong>：在任何报表、详情或异常单下钻页面点一下，自动带入上下文追问，零解释成本</li>
+          <li><strong>小白友好 + 控权值守</strong>：默认简洁模式隐藏杂项；三档审批护栏，关窗托盘常驻继续跑定时巡检</li>
         </ul>
       </article>
     </div>
-
-    <div class="modes-grid">
-      <article class="mode-card">
-        <span class="mode-pill">可视化盯盘</span>
-        <h4>AI 驾驶舱：对话即经营看板</h4>
-        <p>把冰冷的聊天框升级为实时驾驶舱。查销售、看库存、盯异常直接生成可交互 KPI 卡片、趋势图与结构图，核心看板一键钉在工作台随时复盘。</p>
-      </article>
-      <article class="mode-card">
-        <span class="mode-pill blue">所看即所用</span>
-        <h4>内置浏览器直接引用与调用</h4>
-        <p>工作区自带多账号隔离浏览器，边逛后台边把当前打开的页面、表格或订单直接引用给 AI 分析与协同操作，彻底告别来回切屏、截图和复制粘贴。</p>
-      </article>
-      <article class="mode-card">
-        <span class="mode-pill violet">零 Prompt 门槛</span>
-        <h4>下钻页面一键「引用问 AI」</h4>
-        <p>小白不用费劲写长提示词交代背景——在业务插件的详情页、异常单或图表下钻视图里点一下，自动带上完整上下文向 AI 追问“为什么跌了 / 怎么处理”。</p>
-      </article>
-      <article class="mode-card">
-        <span class="mode-pill">安全零门槛</span>
-        <h4>简洁 / 专业双模式 + 三档权限护栏</h4>
-        <p>默认简洁模式隐藏开发与诊断杂项，非技术人员打开即用；配合「请求批准 / 帮我批准 / 完全访问」三档控权，查询自动跑、写入必确认。</p>
-      </article>
-      <article class="mode-card">
-        <span class="mode-pill blue">一壳多核</span>
-        <h4>岗位角色包 + 统一调度多引擎</h4>
-        <p>一键切换「个人助理」或团队沉淀的「岗位专家角色」；底层同时兼容内置引擎与 Claude Code、Codex、OpenCode 等主流外部引擎，不用学一堆工具。</p>
-      </article>
-      <article class="mode-card">
-        <span class="mode-pill violet">7×24 值守</span>
-        <h4>托盘定时巡检 + / @ 快捷呼出</h4>
-        <p>关窗最小化到托盘自动防休眠、准时交付定时日报；输入 <code>/</code> 选常用流程、<code>@</code> 直接引用文件或会话，<code>Ctrl + K</code> 全局秒达任意功能。</p>
-      </article>
-    </div>
   </div>
 </section>
 
-<!-- Core Product Highlights -->
-<section class="section">
+<!-- 6B. Download Guide -->
+<section class="section" id="download-guide" aria-label="客户端下载指南">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">为什么选择 Ibase</p>
-      <h2>不只是聊天，更是能干活、敢托付的工作台。</h2>
-      <p>从个人提效到企业规模化部署，每一项底层能力都围绕“稳定、省心、可控”打磨。</p>
+    <div class="sec-head">
+      <h2>装好它，只要几分钟。</h2>
+      <p>目前提供 Windows 版本，macOS 版本即将推出。下载前花半分钟看清下面三件事，安装更顺利。</p>
     </div>
 
-    <div class="bento">
-      <article class="bento-card span-2">
-        <div class="bento-icon emerald">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4.5m0 0-5.2 5m5.2-5 5.2 5"/></svg>
-        </div>
-        <h3>海量业务能力，AI 自己找对工具</h3>
-        <p>装再多业务插件也不会让对话变卡或变笨。你只需用大白话说明目标，助手会自动从数百项业务动作中找准最合适的工具，复杂任务还能拆给专家分身并行处理，省心又省钱。</p>
-        <div class="tag-row">
-          <span class="tag">按需精准匹配</span>
-          <span class="tag">数百项业务能力</span>
-          <span class="tag">多任务并行协作</span>
-        </div>
+    <div class="guide-grid">
+      <article class="guide-card">
+        <span class="guide-label">系统要求</span>
+        <h3>你的电脑能不能装</h3>
+        <ul class="guide-list">
+          <li><strong>Windows</strong>：Windows 10 / 11，64 位（x64）</li>
+          <li><strong>内存</strong>：建议 8 GB 及以上，多开账号更流畅</li>
+          <li><strong>磁盘</strong>：预留 2 GB 以上可用空间</li>
+          <li><strong>网络</strong>：使用云端大模型时需要能访问对应服务</li>
+          <li><strong>macOS</strong>：Apple 芯片与 Intel 芯片版本即将推出</li>
+        </ul>
       </article>
 
-      <article class="bento-card">
-        <div class="bento-icon violet">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+      <article class="guide-card">
+        <span class="guide-label">安装版与绿色版</span>
+        <h3>选哪一种</h3>
+        <div class="guide-compare">
+          <div>
+            <h4>安装版 <span class="guide-tag">现已提供</span></h4>
+            <p>双击安装包按提示完成安装，自动创建桌面和开始菜单快捷方式，适合大多数人。</p>
+          </div>
+          <div>
+            <h4>绿色版 <span class="guide-tag is-soon">即将推出</span></h4>
+            <p>解压即用，不写入系统安装信息，适合无安装权限的办公电脑或随身携带。</p>
+          </div>
         </div>
-        <h3>大模型随心切换，不绑定单一平台</h3>
-        <p>个人可以自带密钥开箱即用，团队也能统一接入企业模型网关，按任务场景自由选模型、实时看余额，彻底掌握成本。</p>
-        <div class="tag-row">
-          <span class="tag">自带密钥开箱用</span>
-          <span class="tag">企业统一模型源</span>
-        </div>
+        <p class="guide-note">两种版本功能一致，数据都保存在本机。</p>
       </article>
 
-      <article class="bento-card">
-        <div class="bento-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>
+      <article class="guide-card">
+        <span class="guide-label">校验文件</span>
+        <h3>确认下载的是原版</h3>
+        <p class="guide-p">每个版本发布页均附带 <code>SHA256SUMS.txt</code>。在 PowerShell 中算出安装包校验值并与发布页比对一致即可放心安装。</p>
+        <div class="guide-code">
+          <span>1. 计算安装包 SHA256（PowerShell）</span>
+          <code>Get-FileHash .\Ibase-Setup-x.y.z.exe -Algorithm SHA256</code>
         </div>
-        <h3>多账号并行办公，彻底告别串号</h3>
-        <p>每个工作区和业务账号都拥有独立的内置浏览器与本地缓存空间。多店铺、多后台同屏在线操作，登录态互不干扰。</p>
-        <div class="tag-row">
-          <span class="tag">工作区物理隔离</span>
-          <span class="tag">多店铺同屏在线</span>
-        </div>
-      </article>
-
-      <article class="bento-card">
-        <div class="bento-icon emerald">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        </div>
-        <h3>业务插件随装随用，更新无需重装</h3>
-        <p>不同岗位按需启用对应业务套件，像装手机 App 一样简单。业务规则更新时客户端静默校验升级，老工作不断线。</p>
-        <div class="tag-row">
-          <span class="tag">静默热升级</span>
-          <span class="tag">故障独立隔离</span>
-        </div>
-      </article>
-
-      <article class="bento-card">
-        <div class="bento-icon violet">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-        <h3>每步执行有据可查，不怕误操作</h3>
-        <p>涉及改价、发单等外部写入操作严格留存状态账本，网络抖动绝不盲目重复提交，出现异常可一键回溯完整轨迹。</p>
-        <div class="tag-row">
-          <span class="tag">防重复提交保护</span>
-          <span class="tag">全链路日志追踪</span>
-        </div>
-      </article>
-
-      <article class="bento-card span-2">
-        <div class="bento-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
-        </div>
-        <h3>数据留在本机，也能一键变成企业专属客户端</h3>
-        <p>默认本机运行，聊天记录、账号凭据与业务数据全部留在用户自己电脑里；企业团队需要规模部署时，只需下发专属配置，即可一键拥有企业品牌、统一单点登录与内部插件市场。</p>
-        <div class="tag-row">
-          <span class="tag">本地隐私优先</span>
-          <span class="tag">企业品牌定制</span>
-          <span class="tag">统一单点登录</span>
-          <span class="tag">私有插件源分发</span>
-        </div>
-      </article>
-
-      <article class="bento-card">
-        <div class="bento-icon emerald">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <h3>开放插件生态，按需无限延展</h3>
-        <p>支持完整业务套件、外部工具接入、模型扩展、后台常驻网关与零代码角色包五大形态，满足各行各业的定制诉求。</p>
-        <div class="tag-row">
-          <span class="tag">5 大标准形态</span>
-          <span class="tag">零源码热重载</span>
+        <div class="guide-code">
+          <span>2. 查看发布页公布的值并比对</span>
+          <code>Get-Content .\SHA256SUMS.txt</code>
         </div>
       </article>
     </div>
 
-    <div style="margin-top: 44px; display: flex; flex-wrap: wrap; gap: 14px;">
-      <a class="btn btn-primary" href="./docs.html">进入开发者文档中心 (Spec v2.4)</a>
-      <a class="btn btn-ghost" href="./docs.html#quickstart">查看 5 分钟插件接入指南</a>
+    <div class="guide-cta">
+      <div class="dl-split dl-split--sculpt" data-dl>
+        <a class="dl-main" href="https://github.com/eric-xdp/ibase/releases/latest" data-dl-main="win-x64" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M2.75 13.25h10.5"/></svg>
+          <span class="dl-main-text">下载 Windows 版</span>
+        </a>
+        <button class="dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="选择其他平台">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+        </button>
+        <div class="dl-menu" id="dl-menu-guide" role="menu" aria-label="选择下载平台" hidden></div>
+      </div>
+      <span class="guide-cta-note">下载地址统一由 GitHub 发布页提供；macOS 版本上线后同步开放。</span>
     </div>
   </div>
 </section>
 
-<footer><div class="wrap foot-row">
-  <span>Ibase Platform · 本机优先的通用 AI 桌面工作台</span>
-  <div class="foot-links">
-    <a href="./docs.html">开发文档 Docs</a>
-    <a href="./docs.html#spec-v24">插件开发规范</a>
-    <a href="./docs.html#ui-csp">UI 接入规范</a>
-    <a href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer">eric-xdp/ibase-community</a>
+<!-- 6C. Minimal Developer 3-Step Strip -->
+<section class="section section--compact" id="developers" aria-label="开发者插件扩展入口">
+  <div class="wrap">
+    <div class="dev-panel">
+      <div class="dev-copy">
+        <h2>把你的行业经验，<br />做成可复用的业务插件。</h2>
+        <p>五类标准插件形态，从完整业务套件到零代码岗位角色包。三条命令即可完成创建、热重载调试与校验打包。</p>
+        <div class="dev-actions">
+          <a class="btn-sculpt-primary" href="./docs.html">进入开发文档 Docs</a>
+          <a class="btn-sculpt-ghost" href="./docs.html#quickstart">5 分钟快速开始</a>
+        </div>
+      </div>
+      <div class="cmd-bar">
+        <div class="cmd-tabs" role="tablist">
+          <button class="cmd-tab active" type="button" data-cmd="npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite">创建插件项目</button>
+          <button class="cmd-tab" type="button" data-cmd="Ibase.exe --dev-plugin ./my-plugins/my-suite">客户端实时调试</button>
+          <button class="cmd-tab" type="button" data-cmd="ibase-plugin validate ./my-suite &amp;&amp; ibase-plugin pack ./my-suite">校验与打包发布</button>
+        </div>
+        <div class="cmd-body">
+          <code id="hero-cmd-code">npx @ibase/plugin-sdk init-workspace ./my-plugins --first-plugin my-suite</code>
+          <button class="cmd-copy" id="hero-cmd-copy" type="button">复制</button>
+        </div>
+      </div>
+    </div>
   </div>
-</div></footer>
+</section>
 
-<script src="./assets/hero-graph.js"></script>
+<!-- 7. Cathedral Vertical Spotlight Finale CTA -->
+<section class="finale" id="finale" aria-label="立即下载开始使用">
+  <div class="finale-atmosphere" aria-hidden="true">
+    <canvas id="finale-cosmos"></canvas>
+    <div class="finale-beam"></div>
+    <div class="finale-beam-core"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="finale-inner">
+      <div class="finale-brand">
+        <img src="./assets/logo.svg" width="24" height="24" alt="" />
+        <span>Ibase</span>
+      </div>
+      <h2>今天就开始，让业务自己运转起来</h2>
+      <p class="finale-sub">下载桌面客户端，从第一张报表、第一条审批或第一份库存巡检开始。</p>
+      <div class="finale-btn-halo">
+        <div class="dl-split dl-split--sculpt" data-dl>
+          <a class="dl-main" href="#download-guide">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M2.75 13.25h10.5"/></svg>
+            <span class="dl-main-text">下载客户端</span>
+          </a>
+          <button class="dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="选择下载平台">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+          </button>
+          <div class="dl-menu" id="dl-menu-finale" role="menu" aria-label="选择下载平台" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="finale-links-row">
+      <div class="finale-links-group">
+        <a href="#journey">愿景</a>
+        <a href="#bento">能力</a>
+        <a href="#preview">实景</a>
+      </div>
+      <div class="finale-links-group">
+        <a href="#download-guide">下载指南</a>
+        <a href="./docs.html">开发文档 Docs</a>
+        <a href="https://github.com/eric-xdp/ibase-community" target="_blank" rel="noreferrer">GitHub 社区</a>
+      </div>
+    </div>
+
+    <div class="finale-bar">
+      <span>Ibase · 让每一家企业，都拥有一套会自己运转的业务系统</span>
+      <span>本地隐私优先 · 开源社区共建</span>
+    </div>
+  </div>
+</section>
+
+<script src="./assets/downloads.js"></script>
+<script src="./assets/cosmos.js"></script>
+<script src="./assets/lightbox.js"></script>
 <script src="./assets/site.js"></script>
 </body>
 </html>
